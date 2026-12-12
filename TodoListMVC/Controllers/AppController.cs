@@ -1,7 +1,9 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Web.Mvc;
 using TodoListMVC.Helpers;
 using TodoListMVC.Models;
+using TodoListMVC.Models.ViewModels;
 
 namespace TodoListMVC.Controllers
 {
@@ -34,6 +36,36 @@ namespace TodoListMVC.Controllers
                 int accountId = CurrentAccountId;
                 return db.TodoItems.Where(t => t.Category.AccountId == accountId);
             }
+        }
+
+        protected IQueryable<ShopOrder> MyOrders
+        {
+            get
+            {
+                int accountId = CurrentAccountId;
+                return db.ShopOrders.Where(o => o.AccountId == accountId);
+            }
+        }
+
+        // Lấy giỏ hàng trong Session, đối chiếu với database rồi tạo dữ liệu hiển thị
+        protected CartViewModel LoadCart()
+        {
+            ShoppingCart cart = ShoppingCart.Get(Session);
+            var ids = cart.Items.Select(i => i.ProductId).ToList();
+            var products = db.Products.Where(p => ids.Contains(p.ProductId)).ToList();
+            var notices = cart.Refresh(products);
+
+            return new CartViewModel
+            {
+                Notices = notices,
+                Lines = cart.Items.Select(i => new CartLineViewModel
+                {
+                    Item = i,
+                    MaxQuantity = Math.Min(products.First(p => p.ProductId == i.ProductId).Stock, ShoppingCart.MaxQuantity)
+                }).ToList(),
+                TotalQuantity = cart.TotalQuantity,
+                TotalAmount = cart.TotalAmount
+            };
         }
 
         protected void SetSuccess(string message)

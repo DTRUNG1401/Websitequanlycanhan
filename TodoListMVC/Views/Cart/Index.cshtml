@@ -1,0 +1,94 @@
+﻿@model TodoListMVC.Models.ViewModels.CartViewModel
+@{
+    ViewBag.Title = "Giỏ hàng";
+    ViewBag.ActiveNav = "cart";
+}
+
+<div class="app-head">
+    <div>
+        <h1>Giỏ hàng</h1>
+        <p class="app-head-sub">@Model.TotalQuantity sản phẩm</p>
+    </div>
+    <div class="app-head-actions">
+        <a href="@Url.Action("Index", "Shop")" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left" aria-hidden="true"></i> Tiếp tục mua sắm</a>
+    </div>
+</div>
+
+@if (Model.Notices.Count > 0)
+{
+    <div class="alert alert-warning" role="status">
+        <ul class="mb-0 ps-3">
+            @foreach (var n in Model.Notices)
+            {
+                <li>@n</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (Model.IsEmpty)
+{
+    <div class="empty-state">
+        <i class="bi bi-cart3" aria-hidden="true"></i>
+        <h2>Giỏ hàng đang trống</h2>
+        <p>Ghé cửa hàng để chọn sổ, bút, giấy note cho kế hoạch của bạn.</p>
+        <a href="@Url.Action("Index", "Shop")" class="btn btn-primary btn-sm">Đến cửa hàng</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="box" aria-label="Sản phẩm trong giỏ">
+                <ul class="cart-list">
+                    @foreach (var line in Model.Lines)
+                    {
+                        var item = line.Item;
+                        string detailUrl = Url.Action("Details", "Shop", new { id = item.ProductId });
+                        <li class="cart-line">
+                            <a href="@detailUrl" class="cart-thumb" tabindex="-1" aria-hidden="true">
+                                <img src="@Url.Content(DisplayHelper.ProductImage(item.ImageFile))" alt="" width="96" height="72" />
+                            </a>
+                            <div class="cart-info">
+                                <a href="@detailUrl" class="cart-name">@item.ProductName</a>
+                                <span class="cart-price">@DisplayHelper.FormatMoney(item.Price)</span>
+                            </div>
+                            @using (Html.BeginForm("Update", "Cart", FormMethod.Post, new { @class = "cart-qty" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <label class="visually-hidden" for="qty-@item.ProductId">Số lượng @item.ProductName</label>
+                                <input type="number" id="qty-@item.ProductId" name="quantity" value="@item.Quantity" min="1" max="@line.MaxQuantity" class="form-control form-control-sm" data-auto-submit />
+                                <button type="submit" class="btn btn-link btn-sm">Cập nhật</button>
+                            }
+                            <strong class="cart-total">@DisplayHelper.FormatMoney(item.LineTotal)</strong>
+                            @using (Html.BeginForm("Remove", "Cart", FormMethod.Post, new { @class = "cart-remove" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="icon-btn" title="Bỏ khỏi giỏ"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Bỏ @item.ProductName khỏi giỏ</span></button>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+            @using (Html.BeginForm("Clear", "Cart", FormMethod.Post, new { @class = "mt-2", data_confirm = "Xóa hết sản phẩm trong giỏ hàng?" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-link btn-sm text-danger px-0">Xóa hết giỏ hàng</button>
+            }
+        </div>
+        <div class="col-lg-4">
+            <aside class="box order-summary" aria-label="Tổng tiền">
+                <div class="box-body">
+                    <dl class="sum-list">
+                        <div><dt>Tạm tính (@Model.TotalQuantity sản phẩm)</dt><dd>@DisplayHelper.FormatMoney(Model.TotalAmount)</dd></div>
+                        <div><dt>Phí giao hàng</dt><dd>Miễn phí</dd></div>
+                        <div class="sum-total"><dt>Tổng cộng</dt><dd>@DisplayHelper.FormatMoney(Model.TotalAmount)</dd></div>
+                    </dl>
+                    <a href="@Url.Action("Checkout", "Order")" class="btn btn-accent w-100">Đặt hàng</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+}

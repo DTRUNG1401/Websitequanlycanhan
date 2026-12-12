@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#EAF0F8"/>
+  <ellipse cx="200" cy="262" rx="150" ry="12" fill="#000" opacity=".08"/>
+  <path d="M52 52 h146 v204 h-146 a6 6 0 0 1 -6 -6 v-192 a6 6 0 0 1 6 -6z" fill="#FFFFFF"/>
+  <path d="M202 52 h146 a6 6 0 0 1 6 6 v192 a6 6 0 0 1 -6 6 h-146z" fill="#FFFFFF"/>
+  <rect x="196" y="48" width="8" height="212" rx="4" fill="#1F3B66"/>
+  <rect x="52" y="52" width="146" height="24" fill="#1F3B66"/>
+  <text x="125" y="69" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">TUẦN 12 · 2027</text>
+  <text x="72" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F3B66">T2</text>
+  <line x1="72" y1="110" x2="186" y2="110" stroke="#D3DDEC" stroke-width="2"/>
+  <line x1="72" y1="122" x2="170" y2="122" stroke="#E3E6EA" stroke-width="2"/>
+  <text x="72" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F3B66">T3</text>
+  <line x1="72" y1="162" x2="186" y2="162" stroke="#D3DDEC" stroke-width="2"/>
+  <line x1="72" y1="174" x2="170" y2="174" stroke="#E3E6EA" stroke-width="2"/>
+  <text x="72" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F3B66">T4</text>
+  <line x1="72" y1="214" x2="186" y2="214" stroke="#D3DDEC" stroke-width="2"/>
+  <line x1="72" y1="226" x2="170" y2="226" stroke="#E3E6EA" stroke-width="2"/>
+  <text x="216" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F3B66">T5</text>
+  <line x1="216" y1="98" x2="330" y2="98" stroke="#D3DDEC" stroke-width="2"/>
+  <text x="216" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F3B66">T6</text>
+  <line x1="216" y1="140" x2="330" y2="140" stroke="#D3DDEC" stroke-width="2"/>
+  <text x="216" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F3B66">T7</text>
+  <line x1="216" y1="182" x2="330" y2="182" stroke="#D3DDEC" stroke-width="2"/>
+  <text x="216" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F3B66">CN</text>
+  <line x1="216" y1="224" x2="330" y2="224" stroke="#D3DDEC" stroke-width="2"/>
+  <circle cx="312" cy="224" r="14" fill="#F2B544"/>
+  <path d="M305 224 l5 5 l9 -10" fill="none" stroke="#1A1F29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

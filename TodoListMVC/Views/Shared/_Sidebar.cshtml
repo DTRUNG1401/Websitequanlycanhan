@@ -65,6 +65,21 @@
             <a class="nav-link @Active("categories")" href="@Url.Action("Index", "Category", new { area = "" })" aria-current="@Current("categories")">
                 <i class="bi bi-folder2" aria-hidden="true"></i><span class="nav-text">Quản lý danh sách</span>
             </a>
+
+            <div class="nav-label"><span>Cửa hàng</span></div>
+            <a class="nav-link @Active("shop")" href="@Url.Action("Index", "Shop", new { area = "" })" aria-current="@Current("shop")">
+                <i class="bi bi-bag" aria-hidden="true"></i><span class="nav-text">Dụng cụ lập kế hoạch</span>
+            </a>
+            <a class="nav-link @Active("cart")" href="@Url.Action("Index", "Cart", new { area = "" })" aria-current="@Current("cart")">
+                <i class="bi bi-cart3" aria-hidden="true"></i><span class="nav-text">Giỏ hàng</span>
+                @if (Model.CartCount > 0)
+                {
+                    <span class="nav-count" title="Số sản phẩm trong giỏ">@Model.CartCount</span>
+                }
+            </a>
+            <a class="nav-link @Active("orders")" href="@Url.Action("Index", "Order", new { area = "" })" aria-current="@Current("orders")">
+                <i class="bi bi-receipt" aria-hidden="true"></i><span class="nav-text">Đơn hàng của tôi</span>
+            </a>
         </nav>
         @if (Model.IsAdmin)
         {

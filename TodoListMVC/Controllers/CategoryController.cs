@@ -178,6 +178,7 @@ namespace TodoListMVC.Controllers
                 // Không để lỗi kết nối database làm hỏng cả layout
                 System.Diagnostics.Trace.TraceError("[TodoListMVC] Sidebar: " + ex.Message);
             }
+            model.CartCount = ShoppingCart.CountIn(Session);
             model.IsAdmin = Session[SessionKeys.IsAdmin] is bool && (bool)Session[SessionKeys.IsAdmin];
             return PartialView("_Sidebar", model);
         }

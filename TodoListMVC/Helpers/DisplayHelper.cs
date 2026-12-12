@@ -130,6 +130,40 @@ namespace TodoListMVC.Helpers
             }
         }
 
+        private static readonly NumberFormatInfo Money = new NumberFormatInfo { NumberGroupSeparator = ".", NumberDecimalDigits = 0 };
+
+        // 89000 -> "89.000 ₫"
+        public static string FormatMoney(decimal amount)
+        {
+            return amount.ToString("N0", Money) + " ₫";
+        }
+
+        // 2 -> "DH00002"
+        public static string OrderCode(int orderId)
+        {
+            return "DH" + orderId.ToString("D5", Inv);
+        }
+
+        public static string ProductImage(string imageFile)
+        {
+            return string.IsNullOrEmpty(imageFile) ? "~/Content/images/products/chua-co-anh.svg" : "~/Content/" + imageFile;
+        }
+
+        public static string OrderStatusCss(string status)
+        {
+            switch (status)
+            {
+                case OrderStatus.Pending:
+                    return "status-pending";
+                case OrderStatus.Shipping:
+                    return "status-doing";
+                case OrderStatus.Delivered:
+                    return "status-done";
+                default:
+                    return "status-cancelled";
+            }
+        }
+
         public static string StatusCss(string status)
         {
             switch (status)

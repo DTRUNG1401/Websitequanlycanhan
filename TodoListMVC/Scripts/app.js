@@ -7,7 +7,7 @@
         }
     });
 
-    $(document).on('change', 'select[data-auto-submit]', function () {
+    $(document).on('change', 'select[data-auto-submit], input[data-auto-submit]', function () {
         if (this.form) {
             this.form.submit();
         }

@@ -6,5 +6,6 @@
         public const string Username = "Username";
         public const string FullName = "FullName";
         public const string IsAdmin = "IsAdmin";
+        public const string Cart = "Cart";
     }
 }

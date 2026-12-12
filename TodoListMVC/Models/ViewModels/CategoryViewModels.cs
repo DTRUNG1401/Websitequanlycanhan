@@ -90,6 +90,7 @@ namespace TodoListMVC.Models.ViewModels
         public List<CategorySummary> Categories { get; set; }
         public int TodayCount { get; set; }
         public int OverdueCount { get; set; }
+        public int CartCount { get; set; }
         public bool IsAdmin { get; set; }
     }
 }

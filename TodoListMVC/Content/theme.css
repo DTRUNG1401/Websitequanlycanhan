@@ -542,6 +542,8 @@ summary:focus-visible,
 .status-active { color: var(--tl-success); background: var(--tl-success-tint); border-color: var(--tl-success-border); }
 .status-locked { color: var(--tl-danger); background: var(--tl-danger-tint); border-color: var(--tl-danger-border); }
 .status-admin { color: #fff; background: var(--tl-navy); border-color: var(--tl-navy); }
+.status-pending { color: var(--tl-warning); background: var(--tl-warning-tint); border-color: var(--tl-warning-border); }
+.status-cancelled { color: var(--tl-gray-600); background: var(--tl-gray-100); border-color: var(--tl-gray-300); }
 
 /* Mức ưu tiên: chấm màu + chữ */
 .prio {
