@@ -105,6 +105,9 @@ namespace TodoListMVC.Models.ViewModels
         [Display(Name = "Trạng thái")]
         public string Status { get; set; }
 
+        [Display(Name = "Lặp lại")]
+        public string RepeatType { get; set; }
+
         public bool IsEdit
         {
             get { return TodoId > 0; }
@@ -132,7 +135,8 @@ namespace TodoListMVC.Models.ViewModels
                 CategoryId = todo.CategoryId,
                 Description = todo.Description,
                 Priority = todo.Priority,
-                Status = todo.Status
+                Status = todo.Status,
+                RepeatType = todo.RepeatType
             };
             if (todo.DueDate.HasValue)
             {
@@ -152,6 +156,7 @@ namespace TodoListMVC.Models.ViewModels
             todo.Description = string.IsNullOrWhiteSpace(Description) ? null : Description.Trim();
             todo.DueDate = CombinedDueDate;
             todo.Priority = Priority;
+            todo.RepeatType = string.IsNullOrEmpty(RepeatType) ? null : RepeatType;
             TodoStatusChanger.SetStatus(todo, Status);
         }
     }
@@ -163,6 +168,14 @@ namespace TodoListMVC.Models.ViewModels
         public SubTaskFormModel NewSubTask { get; set; }
 
         public int SubTasksDone { get; set; }
+
+        // Giới hạn việc con của tài khoản miễn phí, null = không giới hạn (Pro)
+        public int? SubTaskLimit { get; set; }
+
+        public bool ReachedSubTaskLimit
+        {
+            get { return SubTaskLimit.HasValue && SubTasks != null && SubTasks.Count >= SubTaskLimit.Value; }
+        }
 
         public int Percent
         {

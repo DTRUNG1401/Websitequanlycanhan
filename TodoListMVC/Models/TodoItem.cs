@@ -48,6 +48,11 @@ namespace TodoListMVC.Models
         [Display(Name = "Ngày hoàn thành")]
         public DateTime? CompletedDate { get; set; }
 
+        // Hằng ngày / Hằng tuần / Hằng tháng (gói Pro), null = không lặp lại
+        [StringLength(20)]
+        [Display(Name = "Lặp lại")]
+        public string RepeatType { get; set; }
+
         // Công việc thuộc về một danh sách (khóa ngoại CategoryId)
         [ForeignKey("CategoryId")]
         public virtual Category Category { get; set; }

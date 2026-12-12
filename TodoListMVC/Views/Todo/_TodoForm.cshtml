@@ -1,4 +1,7 @@
 ﻿@model TodoListMVC.Models.ViewModels.TodoFormViewModel
+@{
+    bool canRepeat = ViewBag.CanRepeat is bool && (bool)ViewBag.CanRepeat;
+}
 @Html.AntiForgeryToken()
 @Html.HiddenFor(m => m.TodoId)
 @Html.ValidationSummary(true, "")
@@ -42,7 +45,22 @@
                 </div>
                 @Html.ValidationMessageFor(m => m.DueDate)
                 @Html.ValidationMessageFor(m => m.DueTime)
-                <div class="form-text mb-4">Bỏ trống ngày nếu công việc không có hạn. Không chọn giờ = cả ngày.</div>
+                <div class="form-text mb-3">Bỏ trống ngày nếu công việc không có hạn. Không chọn giờ = cả ngày.</div>
+
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.RepeatType, new { @class = "form-label" }) <span class="pro-badge">PRO</span>
+                    @if (canRepeat)
+                    {
+                        @Html.DropDownListFor(m => m.RepeatType, (SelectList)ViewBag.Repeats, "Không lặp lại", new { @class = "form-select" })
+                        <div class="form-text">Đánh dấu xong thì tự tạo lần kế tiếp với hạn mới.</div>
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(m => m.RepeatType, (SelectList)ViewBag.Repeats, "Không lặp lại", new { @class = "form-select", disabled = "disabled" })
+                        <div class="form-text">Tính năng của gói Pro. <a href="@Url.Action("Index", "Service")">Xem gói Pro</a></div>
+                    }
+                    @Html.ValidationMessageFor(m => m.RepeatType)
+                </div>
 
                 <fieldset class="mb-4">
                     <legend class="form-label">Mức ưu tiên<span class="required-mark" aria-hidden="true">*</span></legend>

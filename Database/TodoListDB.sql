@@ -59,6 +59,7 @@ CREATE TABLE dbo.TodoItem
     Status        NVARCHAR(20)   NOT NULL CONSTRAINT DF_TodoItem_Status DEFAULT (N'Chưa làm'),
     CreatedDate   DATETIME       NOT NULL CONSTRAINT DF_TodoItem_CreatedDate DEFAULT (GETDATE()),
     CompletedDate DATETIME       NULL,
+    RepeatType    NVARCHAR(20)   NULL,
 
     CONSTRAINT PK_TodoItem PRIMARY KEY (TodoId),
     CONSTRAINT FK_TodoItem_Category FOREIGN KEY (CategoryId)
@@ -67,7 +68,10 @@ CREATE TABLE dbo.TodoItem
     CONSTRAINT CK_TodoItem_Status CHECK (Status IN (N'Chưa làm', N'Đang làm', N'Hoàn thành')),
     CONSTRAINT CK_TodoItem_CompletedDate CHECK (
         (Status = N'Hoàn thành' AND CompletedDate IS NOT NULL) OR
-        (Status <> N'Hoàn thành' AND CompletedDate IS NULL))
+        (Status <> N'Hoàn thành' AND CompletedDate IS NULL)),
+    -- Việc lặp lại (gói Pro) phải có ngày hạn để tính lần kế tiếp
+    CONSTRAINT CK_TodoItem_RepeatType CHECK (RepeatType IS NULL OR
+        (RepeatType IN (N'Hằng ngày', N'Hằng tuần', N'Hằng tháng') AND DueDate IS NOT NULL))
 );
 GO
 

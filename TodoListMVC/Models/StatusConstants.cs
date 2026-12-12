@@ -1,4 +1,6 @@
-﻿namespace TodoListMVC.Models
+﻿using System;
+
+namespace TodoListMVC.Models
 {
     public static class TodoStatus
     {
@@ -17,6 +19,36 @@
 
         // Thứ tự từ cao xuống thấp (dùng cho ô chọn)
         public static readonly string[] All = { High, Medium, Low };
+    }
+
+    public static class TodoRepeat
+    {
+        public const string Daily = "Hằng ngày";
+        public const string Weekly = "Hằng tuần";
+        public const string Monthly = "Hằng tháng";
+
+        public static readonly string[] All = { Daily, Weekly, Monthly };
+
+        // Hạn của lần kế tiếp: cộng thêm một chu kỳ cho tới khi nằm sau thời điểm hiện tại
+        public static DateTime NextDue(DateTime due, string repeat, DateTime now)
+        {
+            DateTime next = Step(due, repeat);
+            for (int i = 0; next <= now && i < 5000; i++)
+            {
+                next = Step(next, repeat);
+            }
+            return next;
+        }
+
+        private static DateTime Step(DateTime date, string repeat)
+        {
+            switch (repeat)
+            {
+                case Daily: return date.AddDays(1);
+                case Weekly: return date.AddDays(7);
+                default: return date.AddMonths(1);
+            }
+        }
     }
 
     public static class SubscriptionStatus
@@ -53,6 +85,7 @@
     public static class ProBenefits
     {
         public const int FreeCategoryLimit = 5;
+        public const int FreeSubTaskLimit = 5;
     }
 
     public static class CategoryColors

@@ -107,7 +107,8 @@ namespace TodoListMVC.Controllers
         public ActionResult Create(TodoFormViewModel model)
         {
             model.TodoId = 0;
-            ValidateForm(model);
+            KeepRepeatIfLocked(model, null);
+            ValidateForm(model, null);
             if (!ModelState.IsValid)
             {
                 PopulateDropdowns();
@@ -117,9 +118,10 @@ namespace TodoListMVC.Controllers
             var todo = new TodoItem { CreatedDate = DateTime.Now, Status = TodoStatus.NotStarted };
             model.ApplyTo(todo);
             db.TodoItems.Add(todo);
+            TodoItem next = todo.IsDone ? RepeatHelper.CreateNext(db, todo, DateTime.Now) : null;
             db.SaveChanges();
 
-            SetSuccess("Đã thêm công việc \"" + todo.Title + "\".");
+            SetSuccess("Đã thêm công việc \"" + todo.Title + "\"." + RepeatNote(next));
             return RedirectToAction("Details", new { id = todo.TodoId });
         }
 
@@ -166,7 +168,7 @@ namespace TodoListMVC.Controllers
                 return HttpNotFound();
             }
 
-            PopulateDropdowns();
+            PopulateDropdowns(todo.CategoryId);
             return View(TodoFormViewModel.FromEntity(todo));
         }
 
@@ -182,17 +184,20 @@ namespace TodoListMVC.Controllers
                 return HttpNotFound();
             }
 
-            ValidateForm(model);
+            KeepRepeatIfLocked(model, todo.RepeatType);
+            ValidateForm(model, todo.RepeatType);
             if (!ModelState.IsValid)
             {
-                PopulateDropdowns();
+                PopulateDropdowns(todo.CategoryId);
                 return View(model);
             }
 
+            bool wasDone = todo.IsDone;
             model.ApplyTo(todo);
+            TodoItem next = !wasDone && todo.IsDone ? RepeatHelper.CreateNext(db, todo, DateTime.Now) : null;
             db.SaveChanges();
 
-            SetSuccess("Đã lưu thay đổi của công việc \"" + todo.Title + "\".");
+            SetSuccess("Đã lưu thay đổi của công việc \"" + todo.Title + "\"." + RepeatNote(next));
             return RedirectToAction("Details", new { id = todo.TodoId });
         }
 
@@ -240,9 +245,10 @@ namespace TodoListMVC.Controllers
 
             bool done = todo.Status != TodoStatus.Done;
             TodoStatusChanger.SetStatus(todo, done ? TodoStatus.Done : TodoStatus.NotStarted);
+            TodoItem next = done ? RepeatHelper.CreateNext(db, todo, DateTime.Now) : null;
             db.SaveChanges();
 
-            SetSuccess(done ? "Đã hoàn thành \"" + todo.Title + "\"." : "Đã mở lại \"" + todo.Title + "\".");
+            SetSuccess(done ? "Đã hoàn thành \"" + todo.Title + "\"." + RepeatNote(next) : "Đã mở lại \"" + todo.Title + "\".");
             return RedirectToLocal(returnUrl, "Index");
         }
 
@@ -261,10 +267,12 @@ namespace TodoListMVC.Controllers
                 return RedirectToAction("Details", new { id });
             }
 
+            bool wasDone = todo.IsDone;
             TodoStatusChanger.SetStatus(todo, status);
+            TodoItem next = !wasDone && todo.IsDone ? RepeatHelper.CreateNext(db, todo, DateTime.Now) : null;
             db.SaveChanges();
 
-            SetSuccess("Đã chuyển \"" + todo.Title + "\" sang \"" + status + "\".");
+            SetSuccess("Đã chuyển \"" + todo.Title + "\" sang \"" + status + "\"." + RepeatNote(next));
             return RedirectToAction("Details", new { id });
         }
 
@@ -284,6 +292,11 @@ namespace TodoListMVC.Controllers
                 return HttpNotFound();
             }
 
+            // Tài khoản miễn phí: tối đa 5 việc con mỗi công việc
+            if (ModelState.IsValid && db.SubTasks.Count(s => s.TodoId == todoId) >= ProBenefits.FreeSubTaskLimit && !ListOwnerIsPro(todo.CategoryId))
+            {
+                ModelState.AddModelError("NewSubTask.Title", "Tài khoản miễn phí thêm được tối đa " + ProBenefits.FreeSubTaskLimit + " việc con cho mỗi công việc. Nâng cấp Pro để thêm không giới hạn.");
+            }
             if (!ModelState.IsValid)
             {
                 return View("Details", BuildDetails(todo, form));
@@ -424,6 +437,7 @@ namespace TodoListMVC.Controllers
                 Todo = todo,
                 SubTasks = subTasks,
                 SubTasksDone = subTasks.Count(s => s.IsDone),
+                SubTaskLimit = ListOwnerIsPro(todo.CategoryId) ? (int?)null : ProBenefits.FreeSubTaskLimit,
                 NewSubTask = form
             };
         }
@@ -434,8 +448,22 @@ namespace TodoListMVC.Controllers
             return db.SubTasks.FirstOrDefault(s => s.SubTaskId == id && s.TodoItem.Category.AccountId == accountId);
         }
 
+        // Ô "Lặp lại" bị khóa (không phải Pro) thì trình duyệt không gửi lên: giữ nguyên giá trị cũ
+        private void KeepRepeatIfLocked(TodoFormViewModel model, string existing)
+        {
+            if (Request.Form["RepeatType"] == null)
+            {
+                model.RepeatType = model.DueDate.HasValue ? existing : null;
+            }
+        }
+
+        private string RepeatNote(TodoItem next)
+        {
+            return next == null ? string.Empty : " Đã tạo lần kế tiếp, hạn " + DisplayHelper.FormatDueLong(next.DueDate) + ".";
+        }
+
         // Kiểm tra thêm ở server ngoài DataAnnotations
-        private void ValidateForm(TodoFormViewModel model)
+        private void ValidateForm(TodoFormViewModel model, string existingRepeat)
         {
             if (model.CategoryId.HasValue)
             {
@@ -465,13 +493,30 @@ namespace TodoListMVC.Controllers
             {
                 ModelState.AddModelError("DueDate", "Ngày hạn phải trong khoảng năm 2000 – 2100.");
             }
+            if (!string.IsNullOrEmpty(model.RepeatType))
+            {
+                if (!TodoRepeat.All.Contains(model.RepeatType))
+                {
+                    ModelState.AddModelError("RepeatType", "Kiểu lặp lại không hợp lệ.");
+                }
+                else if (!model.DueDate.HasValue)
+                {
+                    ModelState.AddModelError("RepeatType", "Chọn ngày hạn để công việc lặp lại.");
+                }
+                else if (model.RepeatType != existingRepeat && model.CategoryId.HasValue && !ListOwnerIsPro(model.CategoryId.Value))
+                {
+                    ModelState.AddModelError("RepeatType", "Lặp lại công việc là quyền lợi của gói Pro.");
+                }
+            }
         }
 
-        private void PopulateDropdowns()
+        private void PopulateDropdowns(int? categoryId = null)
         {
             ViewBag.Categories = new SelectList(MyCategories.OrderBy(c => c.CategoryId).ToList(), "CategoryId", "CategoryName");
             ViewBag.Priorities = new SelectList(TodoPriority.All);
             ViewBag.Statuses = new SelectList(TodoStatus.All);
+            ViewBag.Repeats = new SelectList(TodoRepeat.All);
+            ViewBag.CanRepeat = categoryId.HasValue ? ListOwnerIsPro(categoryId.Value) : CurrentIsPro;
         }
     }
 }

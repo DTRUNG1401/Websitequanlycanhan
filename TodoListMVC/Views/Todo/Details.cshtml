@@ -53,6 +53,10 @@
                         <dt>Hạn hoàn thành</dt>
                         <dd class="@(overdue ? "text-danger fw-semibold" : "")">@DisplayHelper.FormatDueLong(todo.DueDate)</dd>
                     </div>
+                    @if (!string.IsNullOrEmpty(todo.RepeatType))
+                    {
+                        <div><dt>Lặp lại</dt><dd><i class="bi bi-arrow-repeat" aria-hidden="true"></i> @todo.RepeatType <span class="text-muted small">(xong lần này thì tự tạo lần kế tiếp)</span></dd></div>
+                    }
                     <div><dt>Ngày tạo</dt><dd>@DisplayHelper.FormatDateTime(todo.CreatedDate) (@DisplayHelper.TimeAgo(todo.CreatedDate))</dd></div>
                     @if (todo.CompletedDate.HasValue)
                     {
@@ -116,7 +120,13 @@
                     <p class="text-muted mb-0">Chia công việc thành các bước nhỏ để dễ theo dõi tiến độ.</p>
                 }
 
-                @using (Html.BeginForm("AddSubTask", "Todo", FormMethod.Post, new { novalidate = "novalidate", id = "subTaskForm" }))
+                @if (Model.ReachedSubTaskLimit && !hasSubTaskError)
+                {
+                    <p class="pro-note mt-3 mb-0"><span class="pro-badge">PRO</span> Đã đủ @Model.SubTaskLimit việc con của tài khoản miễn phí. <a href="@Url.Action("Index", "Service")">Nâng cấp Pro</a> để thêm không giới hạn.</p>
+                }
+                else
+                {
+                using (Html.BeginForm("AddSubTask", "Todo", FormMethod.Post, new { novalidate = "novalidate", id = "subTaskForm" }))
                 {
                     @Html.AntiForgeryToken()
                     @Html.HiddenFor(m => m.NewSubTask.TodoId)
@@ -126,6 +136,11 @@
                         <button type="submit" class="btn btn-outline-primary">Thêm</button>
                     </div>
                     @Html.ValidationMessageFor(m => m.NewSubTask.Title)
+                    if (Model.SubTaskLimit.HasValue)
+                    {
+                        <div class="form-text">Tài khoản miễn phí: tối đa @Model.SubTaskLimit việc con cho mỗi công việc.</div>
+                    }
+                }
                 }
             </div>
         </section>

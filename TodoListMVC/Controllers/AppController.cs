@@ -41,6 +41,13 @@ namespace TodoListMVC.Controllers
             get { return ProHelper.IsPro(db, CurrentAccountId); }
         }
 
+        // Quyền lợi Pro trong một danh sách (việc con không giới hạn, việc lặp lại) tính theo chủ danh sách
+        protected bool ListOwnerIsPro(int categoryId)
+        {
+            int ownerId = db.Categories.Where(c => c.CategoryId == categoryId).Select(c => c.AccountId).FirstOrDefault();
+            return ownerId > 0 && ProHelper.IsPro(db, ownerId);
+        }
+
         protected void SetSuccess(string message)
         {
             TempData["Success"] = message;

@@ -129,6 +129,7 @@
     <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Helpers\ProHelper.cs" />
     <Compile Include="Helpers\QueryExtensions.cs" />
+    <Compile Include="Helpers\RepeatHelper.cs" />
     <Compile Include="Helpers\SessionKeys.cs" />
     <Compile Include="Helpers\TodoQuery.cs" />
     <Compile Include="Models\Account.cs" />

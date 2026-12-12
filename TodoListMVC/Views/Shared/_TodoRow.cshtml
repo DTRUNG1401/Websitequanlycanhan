@@ -29,6 +29,10 @@
                     <i class="bi bi-calendar3" aria-hidden="true"></i>@(overdue ? "Quá hạn · " : "")@DisplayHelper.FormatDue(Model.DueDate)
                 </span>
             }
+            @if (!string.IsNullOrEmpty(Model.RepeatType))
+            {
+                <span title="Công việc lặp lại"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>@Model.RepeatType</span>
+            }
             @if (subTotal > 0)
             {
                 <span title="Việc con đã xong"><i class="bi bi-list-check" aria-hidden="true"></i>@subDone/@subTotal</span>
