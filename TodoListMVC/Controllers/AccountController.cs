@@ -122,7 +122,8 @@ namespace TodoListMVC.Controllers
             db.SaveChanges();
 
             SignIn(account);
-            SetSuccess("Chào mừng " + account.FullName + "! Tài khoản đã được tạo, hãy thêm công việc đầu tiên của bạn.");
+            SetSuccess("Chào mừng " + account.FullName + "! Tài khoản đã được tạo. Bạn được dùng thử đầy đủ tính năng Pro miễn phí "
+                + ProBenefits.TrialDays + " ngày, đến hết ngày " + DisplayHelper.FormatDate(account.CreatedDate.AddDays(ProBenefits.TrialDays)) + ".");
             return RedirectToAction("Index", "Dashboard");
         }
 

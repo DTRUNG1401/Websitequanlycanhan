@@ -26,7 +26,15 @@
     </div>
 </div>
 
-@if (Model.IsPro)
+@if (Model.IsTrial)
+{
+    <div class="pro-status is-pro">
+        <span class="pro-badge">PRO</span>
+        <p>Bạn đang dùng thử Pro miễn phí đến hết ngày <strong>@DisplayHelper.FormatDate(Model.ProUntil.Value)</strong>. Đăng ký gói bây giờ, thời gian Pro được cộng nối tiếp sau ngày này nên không mất ngày dùng thử nào.</p>
+        <a href="@Url.Action("My")">Xem gói của tôi</a>
+    </div>
+}
+else if (Model.IsPro)
 {
     <div class="pro-status is-pro">
         <span class="pro-badge">PRO</span>
@@ -78,7 +86,7 @@ else
             }
             else
             {
-                <a href="@Url.Action("Register", new { id = p.PlanId })" class="btn @(card.IsBest ? "btn-accent" : "btn-primary") w-100">@(Model.IsPro ? "Gia hạn" : "Đăng ký") @p.Months tháng</a>
+                <a href="@Url.Action("Register", new { id = p.PlanId })" class="btn @(card.IsBest ? "btn-accent" : "btn-primary") w-100">@(Model.IsPro && !Model.IsTrial ? "Gia hạn" : "Đăng ký") @p.Months tháng</a>
             }
         </article>
     }
@@ -116,9 +124,11 @@ else
             <div class="box-head"><h2 id="faq-title"><i class="bi bi-question-circle" aria-hidden="true"></i> Câu hỏi thường gặp</h2></div>
             <div class="box-body">
                 <dl class="faq-list">
+                    <dt>Tài khoản mới có được dùng thử không?</dt>
+                    <dd>Có. Mỗi tài khoản mới được dùng thử đầy đủ quyền lợi Pro miễn phí @ProBenefits.TrialDays ngày kể từ lúc đăng ký, không cần chuyển khoản.</dd>
                     <dt>Gói Pro bắt đầu tính từ khi nào?</dt>
-                    <dd>Từ lúc quản trị viên xác nhận đã nhận tiền chuyển khoản. Nếu bạn đang dùng Pro, gói mới được nối tiếp sau ngày hết hạn hiện tại.</dd>
-                    <dt>Hết hạn thì dữ liệu có mất không?</dt>
+                    <dd>Từ lúc quản trị viên xác nhận đã nhận tiền chuyển khoản. Nếu bạn đang dùng Pro hoặc đang dùng thử, gói mới được nối tiếp sau ngày hết hạn hiện tại.</dd>
+                    <dt>Hết hạn Pro hoặc hết dùng thử thì dữ liệu có mất không?</dt>
                     <dd>
                         Không. Danh sách, công việc và việc con vẫn giữ nguyên, tài khoản chỉ quay về mức miễn phí: không tạo thêm danh sách khi đã có từ @ProBenefits.FreeCategoryLimit danh sách,
                         không thêm việc con khi công việc đã có @ProBenefits.FreeSubTaskLimit việc con, việc lặp lại không tự tạo lần kế tiếp.

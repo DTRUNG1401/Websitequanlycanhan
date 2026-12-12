@@ -34,6 +34,7 @@ namespace TodoListMVC.Controllers
             {
                 Plans = cards,
                 ProUntil = ProHelper.ProUntil(db, accountId),
+                TrialUntil = ProHelper.TrialUntil(db, accountId, DateTime.Now),
                 Pending = MySubscriptions.Include(s => s.ServicePlan)
                     .Where(s => s.Status == SubscriptionStatus.Pending)
                     .OrderByDescending(s => s.RegisterDate)
@@ -107,6 +108,7 @@ namespace TodoListMVC.Controllers
             {
                 Now = DateTime.Now,
                 ProUntil = ProHelper.ProUntil(db, CurrentAccountId),
+                TrialUntil = ProHelper.TrialUntil(db, CurrentAccountId, DateTime.Now),
                 CategoryCount = MyCategories.Count(),
                 TransferNote = TransferNote(),
                 Subscriptions = MySubscriptions.Include(s => s.ServicePlan)

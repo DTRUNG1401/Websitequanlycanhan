@@ -41,6 +41,7 @@ namespace TodoListMVC.Areas.Admin.Controllers
             }
 
             DateTime newFrom = now.AddDays(-7);
+            DateTime trialCutoff = ProHelper.TrialCutoff(now);
             var model = new AdminDashboardViewModel
             {
                 TotalAccounts = db.Accounts.Count(),
@@ -53,6 +54,7 @@ namespace TodoListMVC.Areas.Admin.Controllers
                 NewestAccounts = db.Accounts.OrderByDescending(a => a.CreatedDate).ThenByDescending(a => a.AccountId).Take(5).ToList(),
                 Activity = activity,
                 ProAccounts = db.Subscriptions.ActiveAt(now).Select(s => s.AccountId).Distinct().Count(),
+                TrialAccounts = db.Accounts.Count(a => !a.IsAdmin && a.CreatedDate > trialCutoff),
                 PendingSubscriptions = db.Subscriptions.Count(s => s.Status == SubscriptionStatus.Pending),
                 ServiceRevenue = db.Subscriptions.Where(s => s.Status == SubscriptionStatus.Confirmed).Sum(s => (decimal?)s.Price) ?? 0,
                 WaitingTickets = db.SupportTickets.Count(t => t.Status == TicketStatus.Waiting),

@@ -53,32 +53,57 @@ namespace TodoListMVC.Helpers
             return subscriptions.Where(s => s.Status == SubscriptionStatus.Confirmed && s.StartDate <= now && s.EndDate > now);
         }
 
+        // Tài khoản tạo sau mốc này vẫn đang trong 14 ngày dùng thử
+        public static DateTime TrialCutoff(DateTime now)
+        {
+            return now.AddDays(-ProBenefits.TrialDays);
+        }
+
+        // Ngày hết dùng thử, null nếu đã qua 14 ngày dùng thử
+        public static DateTime? TrialUntil(TodoListDBContext db, int accountId, DateTime now)
+        {
+            DateTime cutoff = TrialCutoff(now);
+            DateTime? created = db.Accounts
+                .Where(a => a.AccountId == accountId && a.CreatedDate > cutoff)
+                .Select(a => (DateTime?)a.CreatedDate)
+                .FirstOrDefault();
+            return created.HasValue ? created.Value.AddDays(ProBenefits.TrialDays) : (DateTime?)null;
+        }
+
+        // Pro khi còn trong 14 ngày dùng thử hoặc có gói đã xác nhận đang trong thời hạn
         public static bool IsPro(TodoListDBContext db, int accountId)
         {
             DateTime now = DateTime.Now;
-            return db.Subscriptions.Where(s => s.AccountId == accountId).ActiveAt(now).Any();
+            DateTime cutoff = TrialCutoff(now);
+            return db.Accounts.Any(a => a.AccountId == accountId
+                && (a.CreatedDate > cutoff
+                    || a.Subscriptions.Any(s => s.Status == SubscriptionStatus.Confirmed && s.StartDate <= now && s.EndDate > now)));
         }
 
-        // Ngày hết hạn Pro (tính cả các gói gia hạn nối tiếp), null nếu đang là tài khoản miễn phí
+        // Ngày hết hạn Pro (tính cả dùng thử và các gói gia hạn nối tiếp), null nếu đang là tài khoản miễn phí
         public static DateTime? ProUntil(TodoListDBContext db, int accountId)
         {
             if (!IsPro(db, accountId))
             {
                 return null;
             }
-            DateTime now = DateTime.Now;
-            return db.Subscriptions
-                .Where(s => s.AccountId == accountId && s.Status == SubscriptionStatus.Confirmed && s.EndDate > now)
-                .Max(s => s.EndDate);
+            return NextStartDate(db, accountId, DateTime.Now);
         }
 
-        // Ngày bắt đầu khi xác nhận gói mới: nếu đang dùng Pro thì nối tiếp sau ngày hết hạn hiện tại
+        // Ngày bắt đầu khi xác nhận gói mới: đang dùng Pro hoặc dùng thử thì nối tiếp sau ngày hết hạn, không bị mất ngày
         public static DateTime NextStartDate(TodoListDBContext db, int accountId, DateTime now)
         {
             DateTime? lastEnd = db.Subscriptions
                 .Where(s => s.AccountId == accountId && s.Status == SubscriptionStatus.Confirmed && s.EndDate > now)
                 .Max(s => s.EndDate);
-            return lastEnd.HasValue ? lastEnd.Value : now;
+            DateTime start = lastEnd.HasValue ? lastEnd.Value : now;
+
+            DateTime? trialEnd = TrialUntil(db, accountId, now);
+            if (trialEnd.HasValue && trialEnd.Value > start)
+            {
+                start = trialEnd.Value;
+            }
+            return start;
         }
 
         // Phần trăm tiết kiệm so với mua lẻ từng tháng theo giá gói ngắn nhất
