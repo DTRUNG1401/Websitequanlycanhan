@@ -46,8 +46,8 @@ Database/
 TodoListMVC/
   App_Start/                      <- RouteConfig, FilterConfig (đăng ký 2 filter toàn cục)
   App_GlobalResources/            <- thông báo lỗi kiểu dữ liệu bằng tiếng Việt
-  Areas/Admin/                    <- trang quản trị (Dashboard, Account, Product, Order, Subscription, Plan,
-                                     Support, _AdminLayout)
+  Areas/Admin/                    <- trang quản trị (Dashboard, Account, Product, ProductType, Order, Subscription,
+                                     Plan, Support, _AdminLayout)
   Content/                        <- bootstrap, bootstrap-icons, theme.css, app.css, admin.css, fonts, favicon,
                                      images/products (ảnh sản phẩm mẫu)
   Controllers/                    <- Home, Account, Dashboard, Todo, Category, Shop, Cart, Order, Service, Support, Error
@@ -182,10 +182,11 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 1. Tổng quan hệ thống: số tài khoản, số tài khoản bị khóa, số công việc, tỉ lệ hoàn thành, hoạt động 7 ngày (số việc tạo / hoàn thành mỗi ngày), tài khoản mới nhất; số liệu cửa hàng (đơn chờ xác nhận, đang giao, doanh thu từ đơn đã giao, sản phẩm đang bán / hết hàng) và đơn hàng mới nhất; số liệu dịch vụ (tài khoản Pro, đăng ký chờ xác nhận, doanh thu gói Pro, yêu cầu chờ trả lời).
 2. Tài khoản người dùng: tìm theo tên đăng nhập / họ tên / email, lọc Bị khóa / Quản trị viên, phân trang; **khóa / mở khóa**, **cấp / bỏ quyền quản trị**, **đặt lại mật khẩu** (hiện mật khẩu tạm 8 ký tự), **xóa tài khoản** (xóa luôn dữ liệu của tài khoản). Không thao tác được trên chính mình; phải bỏ quyền quản trị trước khi khóa / xóa.
 3. Sản phẩm (`/Admin/Product`): tìm, lọc theo loại, tab Đang bán / Hết hàng / Ngừng bán, số lượng đã bán; **thêm / sửa** (tên, loại, giá, tồn kho, mô tả, tải ảnh .jpg/.png/.gif/.webp tối đa 2 MB), **ngừng bán / mở bán lại**, **xóa** (sản phẩm đã có trong đơn hàng chỉ chuyển sang ngừng bán).
-4. Đơn hàng (`/Admin/Order`): tab theo trạng thái, tìm theo mã đơn (VD `DH00002`), người nhận, số điện thoại, tài khoản; trang chi tiết chuyển trạng thái theo đúng thứ tự Chờ xác nhận → Đang giao → Đã giao, hoặc **hủy đơn** (trả lại kho). Đơn của tài khoản Pro hiện thêm dòng tiền hàng và tiền được giảm.
-5. Đăng ký gói Pro (`/Admin/Subscription`): tab Chờ xác nhận / Đang dùng / Hết hạn / Đã hủy, tìm theo mã đăng ký (VD `DK00002`), tên đăng nhập, họ tên; **xác nhận** (gói bắt đầu tính từ lúc xác nhận, nếu tài khoản còn hạn Pro thì nối tiếp sau ngày hết hạn) hoặc **từ chối**.
-6. Bảng giá gói (`/Admin/Plan`): số người đang dùng và đã mua từng gói; sửa giá, mô tả, tạm ngừng bán.
-7. Yêu cầu hỗ trợ (`/Admin/Support`): yêu cầu chờ trả lời lên đầu, yêu cầu ưu tiên đứng trước; tìm theo mã (VD `HT00003`), tiêu đề, tài khoản; **trả lời** (sửa lại được) và **đóng yêu cầu**.
+4. Loại sản phẩm (`/Admin/ProductType`): danh sách loại kèm số sản phẩm và số sản phẩm đang bán; **thêm / sửa tên** (tên loại không được trùng), **xóa** (chỉ xóa được loại không còn sản phẩm nào, muốn xóa thì chuyển sản phẩm sang loại khác trước).
+5. Đơn hàng (`/Admin/Order`): tab theo trạng thái, tìm theo mã đơn (VD `DH00002`), người nhận, số điện thoại, tài khoản; trang chi tiết chuyển trạng thái theo đúng thứ tự Chờ xác nhận → Đang giao → Đã giao, hoặc **hủy đơn** (trả lại kho). Đơn của tài khoản Pro hiện thêm dòng tiền hàng và tiền được giảm.
+6. Đăng ký gói Pro (`/Admin/Subscription`): tab Chờ xác nhận / Đang dùng / Hết hạn / Đã hủy, tìm theo mã đăng ký (VD `DK00002`), tên đăng nhập, họ tên; **xác nhận** (gói bắt đầu tính từ lúc xác nhận, nếu tài khoản còn hạn Pro thì nối tiếp sau ngày hết hạn) hoặc **từ chối**.
+7. Bảng giá gói (`/Admin/Plan`): số người đang dùng và đã mua từng gói; sửa giá, mô tả, tạm ngừng bán.
+8. Yêu cầu hỗ trợ (`/Admin/Support`): yêu cầu chờ trả lời lên đầu, yêu cầu ưu tiên đứng trước; tìm theo mã (VD `HT00003`), tiêu đề, tài khoản; **trả lời** (sửa lại được) và **đóng yêu cầu**.
 
 ---
 
@@ -196,7 +197,7 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 - **Mật khẩu** lưu dạng `SHA256(Salt + mật khẩu)`, mỗi tài khoản một salt ngẫu nhiên 16 byte (`RNGCryptoServiceProvider`); đổi mật khẩu thì đổi luôn salt; so sánh chuỗi băm với thời gian không đổi.
 - **Khóa đăng nhập tạm thời**: sai 5 lần trong 15 phút (theo tên đăng nhập + IP) thì khóa 5 phút (`Helpers/AttemptLimiter.cs`).
 - `[ValidateAntiForgeryToken]` cho **mọi** action POST, `@Html.AntiForgeryToken()` trong mọi form POST (kể cả nút Đăng xuất, đánh dấu hoàn thành).
-- Kiểm tra dữ liệu ở **cả client** (jQuery Validation Unobtrusive) **và server** (DataAnnotations + kiểm tra bổ sung: danh sách thuộc về mình, màu thuộc bảng màu, trạng thái / ưu tiên hợp lệ, tên danh sách không trùng, email / tên đăng nhập không trùng).
+- Kiểm tra dữ liệu ở **cả client** (jQuery Validation Unobtrusive) **và server** (DataAnnotations + kiểm tra bổ sung: danh sách thuộc về mình, màu thuộc bảng màu, trạng thái / ưu tiên hợp lệ, tên danh sách / tên loại sản phẩm không trùng, email / tên đăng nhập không trùng).
 - Dùng ViewModel riêng cho mọi form để chống overposting (`AccountId`, `CreatedDate`, `CompletedDate`, `IsAdmin` do server gán).
 - Mọi truy vấn đi qua Entity Framework (LINQ, có tham số), **không ghép chuỗi SQL**; không dùng `Html.Raw` (ghi chú giữ xuống dòng bằng CSS `white-space: pre-line`).
 - Chống Open Redirect với `Url.IsLocalUrl`; cookie `HttpOnly`; ẩn header phiên bản; `X-Frame-Options`, `X-Content-Type-Options`; trang lỗi 404 / 500 thân thiện.
