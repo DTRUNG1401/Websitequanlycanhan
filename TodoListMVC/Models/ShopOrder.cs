@@ -52,6 +52,10 @@ namespace TodoListMVC.Models
         [Display(Name = "Trạng thái")]
         public string Status { get; set; }
 
+        // Số tiền được giảm (tài khoản Pro giảm 10%), TotalAmount là số tiền sau khi giảm
+        [Display(Name = "Giảm giá")]
+        public decimal DiscountAmount { get; set; }
+
         [Display(Name = "Tổng tiền")]
         public decimal TotalAmount { get; set; }
 
@@ -60,5 +64,12 @@ namespace TodoListMVC.Models
 
         // Một đơn hàng có nhiều dòng sản phẩm
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
+
+        // Tổng tiền hàng trước khi giảm
+        [NotMapped]
+        public decimal SubTotal
+        {
+            get { return TotalAmount + DiscountAmount; }
+        }
     }
 }

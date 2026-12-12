@@ -24,6 +24,9 @@ namespace TodoListMVC.Models
         public virtual DbSet<Product> Products { get; set; }
         public virtual DbSet<ShopOrder> ShopOrders { get; set; }
         public virtual DbSet<OrderDetail> OrderDetails { get; set; }
+        public virtual DbSet<ServicePlan> ServicePlans { get; set; }
+        public virtual DbSet<Subscription> Subscriptions { get; set; }
+        public virtual DbSet<SupportTicket> SupportTickets { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -78,10 +81,32 @@ namespace TodoListMVC.Models
                 .HasForeignKey(d => d.ProductId)
                 .WillCascadeOnDelete(false);
 
+            // Dịch vụ: đăng ký gói và yêu cầu hỗ trợ
+            modelBuilder.Entity<Account>()
+                .HasMany(a => a.Subscriptions)
+                .WithRequired(s => s.Account)
+                .HasForeignKey(s => s.AccountId)
+                .WillCascadeOnDelete(true);
+
+            modelBuilder.Entity<ServicePlan>()
+                .HasMany(p => p.Subscriptions)
+                .WithRequired(s => s.ServicePlan)
+                .HasForeignKey(s => s.PlanId)
+                .WillCascadeOnDelete(false);
+
+            modelBuilder.Entity<Account>()
+                .HasMany(a => a.SupportTickets)
+                .WithRequired(t => t.Account)
+                .HasForeignKey(t => t.AccountId)
+                .WillCascadeOnDelete(true);
+
             // Tiền VND không có phần lẻ: DECIMAL(18,0)
             modelBuilder.Entity<Product>().Property(p => p.Price).HasPrecision(18, 0);
             modelBuilder.Entity<ShopOrder>().Property(o => o.TotalAmount).HasPrecision(18, 0);
             modelBuilder.Entity<OrderDetail>().Property(d => d.UnitPrice).HasPrecision(18, 0);
+            modelBuilder.Entity<ShopOrder>().Property(o => o.DiscountAmount).HasPrecision(18, 0);
+            modelBuilder.Entity<ServicePlan>().Property(p => p.Price).HasPrecision(18, 0);
+            modelBuilder.Entity<Subscription>().Property(s => s.Price).HasPrecision(18, 0);
         }
     }
 }

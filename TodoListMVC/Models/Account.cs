@@ -12,6 +12,8 @@ namespace TodoListMVC.Models
         {
             Categories = new HashSet<Category>();
             ShopOrders = new HashSet<ShopOrder>();
+            Subscriptions = new HashSet<Subscription>();
+            SupportTickets = new HashSet<SupportTicket>();
         }
 
         [Key]
@@ -56,5 +58,11 @@ namespace TodoListMVC.Models
 
         // Một tài khoản có nhiều đơn hàng
         public virtual ICollection<ShopOrder> ShopOrders { get; set; }
+
+        // Các lần đăng ký gói Pro
+        public virtual ICollection<Subscription> Subscriptions { get; set; }
+
+        // Các yêu cầu hỗ trợ đã gửi
+        public virtual ICollection<SupportTicket> SupportTickets { get; set; }
     }
 }

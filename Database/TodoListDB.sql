@@ -136,6 +136,7 @@ CREATE TABLE dbo.ShopOrder
     Note          NVARCHAR(500)  NULL,
     PaymentMethod NVARCHAR(50)   NOT NULL,
     Status        NVARCHAR(30)   NOT NULL CONSTRAINT DF_ShopOrder_Status DEFAULT (N'Chờ xác nhận'),
+    DiscountAmount DECIMAL(18,0) NOT NULL CONSTRAINT DF_ShopOrder_DiscountAmount DEFAULT (0),
     TotalAmount   DECIMAL(18,0)  NOT NULL,
 
     CONSTRAINT PK_ShopOrder PRIMARY KEY (OrderId),
@@ -143,6 +144,7 @@ CREATE TABLE dbo.ShopOrder
         REFERENCES dbo.Account (AccountId) ON DELETE CASCADE,
     CONSTRAINT CK_ShopOrder_PaymentMethod CHECK (PaymentMethod IN (N'Thanh toán khi nhận hàng', N'Chuyển khoản ngân hàng')),
     CONSTRAINT CK_ShopOrder_Status CHECK (Status IN (N'Chờ xác nhận', N'Đang giao', N'Đã giao', N'Đã hủy')),
+    CONSTRAINT CK_ShopOrder_DiscountAmount CHECK (DiscountAmount >= 0),
     CONSTRAINT CK_ShopOrder_TotalAmount CHECK (TotalAmount >= 0)
 );
 GO
@@ -170,6 +172,77 @@ CREATE TABLE dbo.OrderDetail
 GO
 
 CREATE NONCLUSTERED INDEX IX_OrderDetail_ProductId ON dbo.OrderDetail (ProductId);
+GO
+
+CREATE TABLE dbo.ServicePlan
+(
+    PlanId        INT            IDENTITY(1,1) NOT NULL,
+    PlanName      NVARCHAR(100)  NOT NULL,
+    Months        INT            NOT NULL,
+    Price         DECIMAL(18,0)  NOT NULL,
+    Description   NVARCHAR(500)  NULL,
+    IsActive      BIT            NOT NULL CONSTRAINT DF_ServicePlan_IsActive DEFAULT (1),
+
+    CONSTRAINT PK_ServicePlan PRIMARY KEY (PlanId),
+    CONSTRAINT UQ_ServicePlan_PlanName UNIQUE (PlanName),
+    CONSTRAINT CK_ServicePlan_Months CHECK (Months BETWEEN 1 AND 36),
+    CONSTRAINT CK_ServicePlan_Price CHECK (Price >= 0)
+);
+GO
+
+CREATE TABLE dbo.Subscription
+(
+    SubscriptionId INT           IDENTITY(1,1) NOT NULL,
+    AccountId     INT            NOT NULL,
+    PlanId        INT            NOT NULL,
+    RegisterDate  DATETIME       NOT NULL CONSTRAINT DF_Subscription_RegisterDate DEFAULT (GETDATE()),
+    Months        INT            NOT NULL,
+    Price         DECIMAL(18,0)  NOT NULL,
+    Status        NVARCHAR(30)   NOT NULL CONSTRAINT DF_Subscription_Status DEFAULT (N'Chờ xác nhận'),
+    StartDate     DATETIME       NULL,
+    EndDate       DATETIME       NULL,
+
+    CONSTRAINT PK_Subscription PRIMARY KEY (SubscriptionId),
+    CONSTRAINT FK_Subscription_Account FOREIGN KEY (AccountId)
+        REFERENCES dbo.Account (AccountId) ON DELETE CASCADE,
+    CONSTRAINT FK_Subscription_ServicePlan FOREIGN KEY (PlanId)
+        REFERENCES dbo.ServicePlan (PlanId),
+    CONSTRAINT CK_Subscription_Months CHECK (Months > 0),
+    CONSTRAINT CK_Subscription_Price CHECK (Price >= 0),
+    CONSTRAINT CK_Subscription_Status CHECK (Status IN (N'Chờ xác nhận', N'Đã xác nhận', N'Đã hủy')),
+    CONSTRAINT CK_Subscription_Dates CHECK (
+        (Status = N'Đã xác nhận' AND StartDate IS NOT NULL AND EndDate > StartDate) OR
+        (Status <> N'Đã xác nhận' AND StartDate IS NULL AND EndDate IS NULL))
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_Subscription_AccountId ON dbo.Subscription (AccountId);
+CREATE NONCLUSTERED INDEX IX_Subscription_PlanId ON dbo.Subscription (PlanId);
+GO
+
+CREATE TABLE dbo.SupportTicket
+(
+    TicketId      INT            IDENTITY(1,1) NOT NULL,
+    AccountId     INT            NOT NULL,
+    Subject       NVARCHAR(200)  NOT NULL,
+    Content       NVARCHAR(2000) NOT NULL,
+    IsPriority    BIT            NOT NULL CONSTRAINT DF_SupportTicket_IsPriority DEFAULT (0),
+    Status        NVARCHAR(30)   NOT NULL CONSTRAINT DF_SupportTicket_Status DEFAULT (N'Chờ trả lời'),
+    CreatedDate   DATETIME       NOT NULL CONSTRAINT DF_SupportTicket_CreatedDate DEFAULT (GETDATE()),
+    Reply         NVARCHAR(2000) NULL,
+    ReplyDate     DATETIME       NULL,
+
+    CONSTRAINT PK_SupportTicket PRIMARY KEY (TicketId),
+    CONSTRAINT FK_SupportTicket_Account FOREIGN KEY (AccountId)
+        REFERENCES dbo.Account (AccountId) ON DELETE CASCADE,
+    CONSTRAINT CK_SupportTicket_Status CHECK (Status IN (N'Chờ trả lời', N'Đã trả lời', N'Đã đóng')),
+    CONSTRAINT CK_SupportTicket_Reply CHECK (
+        (Reply IS NULL AND ReplyDate IS NULL AND Status <> N'Đã trả lời') OR
+        (Reply IS NOT NULL AND ReplyDate IS NOT NULL))
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_SupportTicket_AccountId ON dbo.SupportTicket (AccountId);
 GO
 
 /* ---- Tài khoản (mật khẩu mẫu: 123456) ---- */
@@ -347,6 +420,42 @@ INSERT INTO dbo.OrderDetail (OrderId, ProductId, Quantity, UnitPrice) VALUES
 (2, 3, 2, 25000);
 GO
 
+/* ---- Gói dịch vụ Pro ---- */
+SET IDENTITY_INSERT dbo.ServicePlan ON;
+INSERT INTO dbo.ServicePlan (PlanId, PlanName, Months, Price, Description, IsActive) VALUES
+(1, N'Pro 1 tháng', 1, 29000, N'Dùng thử đầy đủ quyền lợi Pro trong 1 tháng.', 1),
+(2, N'Pro 6 tháng', 6, 149000, N'Phù hợp cho một học kỳ.', 1),
+(3, N'Pro 12 tháng', 12, 249000, N'Tiết kiệm nhất, dùng cho cả năm học.', 1);
+SET IDENTITY_INSERT dbo.ServicePlan OFF;
+GO
+
+/* ---- Đăng ký gói: demo đã dùng hết gói 1 tháng, đang chờ xác nhận gói 6 tháng ---- */
+SET IDENTITY_INSERT dbo.Subscription ON;
+INSERT INTO dbo.Subscription (SubscriptionId, AccountId, PlanId, RegisterDate, Months, Price, Status, StartDate, EndDate) VALUES
+(1, 2, 1, DATEADD(DAY, -61, GETDATE()), 1, 29000, N'Đã xác nhận', DATEADD(DAY, -60, GETDATE()), DATEADD(MONTH, 1, DATEADD(DAY, -60, GETDATE()))),
+(2, 2, 2, DATEADD(HOUR, -26, GETDATE()), 6, 149000, N'Chờ xác nhận', NULL, NULL);
+SET IDENTITY_INSERT dbo.Subscription OFF;
+GO
+
+/* ---- Yêu cầu hỗ trợ ---- */
+SET IDENTITY_INSERT dbo.SupportTicket ON;
+INSERT INTO dbo.SupportTicket (TicketId, AccountId, Subject, Content, IsPriority, Status, CreatedDate, Reply, ReplyDate) VALUES
+(1, 2, N'Làm sao xuất danh sách công việc ra Excel?',
+    N'Mình muốn xuất các việc của danh sách Học tập ra Excel để in ra giấy. Làm thế nào ạ?',
+    1, N'Đã đóng', DATEADD(DAY, -45, GETDATE()),
+    N'Bạn mở danh sách Học tập, chọn tab cần xuất (ví dụ Chưa xong) rồi bấm nút Xuất Excel ở góc phải. File tải về mở được bằng Excel.',
+    DATEADD(HOUR, 2, DATEADD(DAY, -45, GETDATE()))),
+(2, 2, N'Có giới hạn số danh sách không?',
+    N'Tài khoản miễn phí tạo được bao nhiêu danh sách? Mình muốn chia công việc thành nhiều danh sách hơn.',
+    0, N'Đã trả lời', DATEADD(DAY, -5, GETDATE()),
+    N'Tài khoản miễn phí tạo được tối đa 5 danh sách. Bạn có thể gộp bớt danh sách hoặc nâng cấp gói Pro để tạo không giới hạn.',
+    DATEADD(HOUR, 5, DATEADD(DAY, -5, GETDATE()))),
+(3, 2, N'Đơn hàng DH00002 khi nào được giao?',
+    N'Mình đặt hàng hôm qua, chọn chuyển khoản và đã chuyển tiền. Khi nào đơn được xác nhận và giao ạ?',
+    0, N'Chờ trả lời', DATEADD(HOUR, -3, GETDATE()), NULL, NULL);
+SET IDENTITY_INSERT dbo.SupportTicket OFF;
+GO
+
 /* ---- Kiểm tra nhanh ---- */
 SELECT N'Account' AS [Bảng], COUNT(*) AS [Số dòng] FROM dbo.Account
 UNION ALL SELECT N'Category', COUNT(*) FROM dbo.Category
@@ -355,5 +464,8 @@ UNION ALL SELECT N'SubTask', COUNT(*) FROM dbo.SubTask
 UNION ALL SELECT N'ProductType', COUNT(*) FROM dbo.ProductType
 UNION ALL SELECT N'Product', COUNT(*) FROM dbo.Product
 UNION ALL SELECT N'ShopOrder', COUNT(*) FROM dbo.ShopOrder
-UNION ALL SELECT N'OrderDetail', COUNT(*) FROM dbo.OrderDetail;
+UNION ALL SELECT N'OrderDetail', COUNT(*) FROM dbo.OrderDetail
+UNION ALL SELECT N'ServicePlan', COUNT(*) FROM dbo.ServicePlan
+UNION ALL SELECT N'Subscription', COUNT(*) FROM dbo.Subscription
+UNION ALL SELECT N'SupportTicket', COUNT(*) FROM dbo.SupportTicket;
 GO

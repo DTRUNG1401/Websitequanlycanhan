@@ -48,6 +48,35 @@
         public static readonly string[] All = { Cod, BankTransfer };
     }
 
+    public static class SubscriptionStatus
+    {
+        // Ba giá trị được lưu trong database
+        public const string Pending = "Chờ xác nhận";
+        public const string Confirmed = "Đã xác nhận";
+        public const string Cancelled = "Đã hủy";
+
+        // Ba tình trạng tính ra từ ngày bắt đầu / hết hạn của gói đã xác nhận
+        public const string Queued = "Chờ đến lượt";
+        public const string Active = "Đang dùng";
+        public const string Expired = "Hết hạn";
+    }
+
+    public static class TicketStatus
+    {
+        public const string Waiting = "Chờ trả lời";
+        public const string Answered = "Đã trả lời";
+        public const string Closed = "Đã đóng";
+
+        public static readonly string[] All = { Waiting, Answered, Closed };
+    }
+
+    // Quyền lợi của tài khoản Pro
+    public static class ProBenefits
+    {
+        public const int FreeCategoryLimit = 5;
+        public const int ShopDiscountPercent = 10;
+    }
+
     public static class CategoryColors
     {
         public static readonly string[][] All =

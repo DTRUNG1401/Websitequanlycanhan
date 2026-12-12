@@ -139,9 +139,12 @@
     <Compile Include="Models\OrderDetail.cs" />
     <Compile Include="Models\Product.cs" />
     <Compile Include="Models\ProductType.cs" />
+    <Compile Include="Models\ServicePlan.cs" />
     <Compile Include="Models\ShopOrder.cs" />
     <Compile Include="Models\StatusConstants.cs" />
+    <Compile Include="Models\Subscription.cs" />
     <Compile Include="Models\SubTask.cs" />
+    <Compile Include="Models\SupportTicket.cs" />
     <Compile Include="Models\TodoItem.cs" />
     <Compile Include="Models\TodoListDBContext.cs" />
     <Compile Include="Models\ViewModels\AccountViewModels.cs" />
