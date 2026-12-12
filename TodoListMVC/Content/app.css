@@ -247,19 +247,6 @@
     margin-bottom: .25rem;
 }
 
-.landing-trial {
-    display: flex;
-    gap: .5rem;
-    max-width: 34rem;
-    margin: 1rem 0 0;
-    font-size: .9375rem;
-    color: var(--tl-gray-600);
-}
-
-.landing-trial .bi {
-    color: var(--tl-navy);
-}
-
 /* Khối gói Pro trên trang chủ */
 .landing-pro {
     padding: 3rem 0;
@@ -315,16 +302,16 @@
     color: var(--tl-navy);
 }
 
-.trial-box {
+.start-box {
     padding: 1.75rem;
     border: 1px solid var(--tl-navy-tint-border);
     border-radius: var(--tl-radius);
     background: #fff;
 }
 
-.trial-box h3 {
-    font-size: 1.375rem;
-    margin: .75rem 0 1rem;
+.start-box h3 {
+    font-size: 1.25rem;
+    margin: 0 0 1rem;
 }
 
 @media (max-width: 575.98px) {
@@ -332,30 +319,9 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .trial-box {
+    .start-box {
         padding: 1.25rem;
     }
-}
-
-/* Quyền lợi dùng thử trên trang đăng ký */
-.trial-perks {
-    display: grid;
-    gap: .25rem;
-    padding: .75rem 1rem;
-    border-radius: var(--tl-radius-sm);
-    background: var(--tl-navy-tint);
-    list-style: none;
-    font-size: .875rem;
-}
-
-.trial-perks li {
-    display: flex;
-    gap: .375rem;
-    min-width: 0;
-}
-
-.trial-perks .bi {
-    color: var(--tl-success);
 }
 
 .page-head {

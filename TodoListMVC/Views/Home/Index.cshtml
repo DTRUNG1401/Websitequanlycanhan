@@ -1,7 +1,6 @@
 ﻿@{
     ViewBag.Title = "Quản lý danh sách công việc cá nhân";
     Layout = "~/Views/Shared/_PublicLayout.cshtml";
-    string trialText = "Đăng ký dùng thử " + ProBenefits.TrialDays + " ngày miễn phí";
 }
 
 <section class="container landing-hero">
@@ -13,10 +12,9 @@
                 chia theo danh sách, đặt hạn và mức ưu tiên, chia nhỏ thành việc con và theo dõi tất cả trên lịch.
             </p>
             <div class="landing-cta">
-                <a href="@Url.Action("Register", "Account")" class="btn btn-accent btn-lg">@trialText</a>
+                <a href="@Url.Action("Register", "Account")" class="btn btn-accent btn-lg">Đăng ký</a>
                 <a href="@Url.Action("Login", "Account")" class="btn btn-outline-secondary btn-lg">Đăng nhập</a>
             </div>
-            <p class="landing-trial"><i class="bi bi-gift" aria-hidden="true"></i> Dùng đầy đủ tính năng Pro trong @ProBenefits.TrialDays ngày, không cần thanh toán. Hết hạn tự chuyển về gói miễn phí, dữ liệu vẫn giữ nguyên.</p>
         </div>
         <div class="col-lg-6">
             <div class="demo-board" aria-hidden="true">
@@ -113,15 +111,14 @@
                 <p class="pro-more"><i class="bi bi-infinity" aria-hidden="true"></i> Không giới hạn danh sách và việc con, yêu cầu hỗ trợ được trả lời trước.</p>
             </div>
             <div class="col-lg-5">
-                <div class="trial-box">
-                    <span class="pro-badge">PRO</span>
-                    <h3>Dùng thử @ProBenefits.TrialDays ngày miễn phí</h3>
+                <div class="start-box">
+                    <h3>Bắt đầu với tài khoản miễn phí</h3>
                     <ul class="benefit-list">
-                        <li><i class="bi bi-check2" aria-hidden="true"></i> Mở ngay mọi tính năng Pro khi tạo tài khoản</li>
-                        <li><i class="bi bi-check2" aria-hidden="true"></i> Không cần chuyển khoản hay nhập thẻ</li>
-                        <li><i class="bi bi-check2" aria-hidden="true"></i> Hết hạn tự về gói miễn phí, dữ liệu giữ nguyên</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Tạo tài khoản và dùng ngay các chức năng cơ bản</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Nâng cấp Pro bất kỳ lúc nào ở trang Gói Pro</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Hết hạn Pro, dữ liệu vẫn giữ nguyên</li>
                     </ul>
-                    <a href="@Url.Action("Register", "Account")" class="btn btn-accent w-100">@trialText</a>
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-accent w-100">Đăng ký</a>
                 </div>
             </div>
         </div>
@@ -131,7 +128,7 @@
 <section class="container section" aria-labelledby="steps-title">
     <h2 class="section-title" id="steps-title">Bắt đầu trong 1 phút</h2>
     <ol class="steps-row">
-        <li><strong>Đăng ký dùng thử</strong>Chỉ cần họ tên, email, tên đăng nhập và mật khẩu. Tài khoản mới có ngay @ProBenefits.TrialDays ngày dùng Pro.</li>
+        <li><strong>Tạo tài khoản</strong>Chỉ cần họ tên, email, tên đăng nhập và mật khẩu.</li>
         <li><strong>Thêm công việc</strong>Gõ tên rồi Enter ở ô thêm nhanh, hoặc mở form đầy đủ để đặt hạn, ưu tiên và việc con.</li>
         <li><strong>Theo dõi và hoàn thành</strong>Bấm ô tròn khi làm xong, xem tiến độ trên trang tổng quan và lịch.</li>
     </ol>
