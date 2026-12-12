@@ -36,6 +36,7 @@
                         <a class="nav-link @(controllerName == "Account" ? "active" : "")" href="@Url.Action("Index", "Account", new { area = "Admin" })" aria-current="@(controllerName == "Account" ? "page" : null)">Tài khoản người dùng</a>
                         <div class="nav-label">Cửa hàng</div>
                         <a class="nav-link @(controllerName == "Product" ? "active" : "")" href="@Url.Action("Index", "Product", new { area = "Admin" })" aria-current="@(controllerName == "Product" ? "page" : null)">Sản phẩm</a>
+                        <a class="nav-link @(controllerName == "ProductType" ? "active" : "")" href="@Url.Action("Index", "ProductType", new { area = "Admin" })" aria-current="@(controllerName == "ProductType" ? "page" : null)">Loại sản phẩm</a>
                         <a class="nav-link @(controllerName == "Order" ? "active" : "")" href="@Url.Action("Index", "Order", new { area = "Admin" })" aria-current="@(controllerName == "Order" ? "page" : null)">Đơn hàng</a>
                         <div class="nav-label">Dịch vụ</div>
                         <a class="nav-link @(controllerName == "Subscription" ? "active" : "")" href="@Url.Action("Index", "Subscription", new { area = "Admin" })" aria-current="@(controllerName == "Subscription" ? "page" : null)">Đăng ký gói Pro</a>

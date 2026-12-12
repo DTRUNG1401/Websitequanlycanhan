@@ -77,6 +77,25 @@ namespace TodoListMVC.Models.ViewModels
         public HttpPostedFileBase ImageUpload { get; set; }
     }
 
+    // ===== Quản lý loại sản phẩm =====
+    public class ProductTypeRow
+    {
+        public int ProductTypeId { get; set; }
+        public string TypeName { get; set; }
+        public int ProductCount { get; set; }
+        public int OnSaleCount { get; set; }
+    }
+
+    public class ProductTypeFormViewModel
+    {
+        public int ProductTypeId { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập tên loại.")]
+        [StringLength(100, ErrorMessage = "Tên loại tối đa 100 ký tự.")]
+        [Display(Name = "Tên loại")]
+        public string TypeName { get; set; }
+    }
+
     // ===== Quản lý đơn hàng =====
     public class AdminOrderRow
     {

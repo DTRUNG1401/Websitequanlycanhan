@@ -1,0 +1,13 @@
+﻿@model TodoListMVC.Models.ViewModels.ProductTypeFormViewModel
+@Html.AntiForgeryToken()
+@Html.HiddenFor(m => m.ProductTypeId)
+@Html.ValidationSummary(true, "")
+
+<div class="card admin-card" style="max-width: 640px;">
+    <div class="card-body p-4">
+        @Html.LabelFor(m => m.TypeName, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+        @Html.TextBoxFor(m => m.TypeName, new { @class = "form-control", maxlength = "100", autofocus = "autofocus" })
+        @Html.ValidationMessageFor(m => m.TypeName)
+        <div class="form-text">Ví dụ: Sổ và giấy ghi chú, Bút và dụng cụ.</div>
+    </div>
+</div>

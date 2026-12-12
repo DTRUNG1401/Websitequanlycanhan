@@ -7,7 +7,10 @@
 
 <div class="toolbar">
     <h2>Sản phẩm trong cửa hàng</h2>
-    <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">Thêm sản phẩm</a>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("Index", "ProductType")" class="btn btn-outline-secondary btn-sm">Loại sản phẩm</a>
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">Thêm sản phẩm</a>
+    </div>
 </div>
 
 <nav aria-label="Lọc sản phẩm">
