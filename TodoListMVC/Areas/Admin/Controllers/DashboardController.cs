@@ -55,7 +55,7 @@ namespace TodoListMVC.Areas.Admin.Controllers
                 ShippingOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Shipping),
                 DeliveredOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Delivered),
                 Revenue = db.ShopOrders.Where(o => o.Status == OrderStatus.Delivered).Sum(o => (decimal?)o.TotalAmount) ?? 0,
-                ActiveProducts = db.Products.Count(p => p.IsActive),
+                ActiveProducts = db.Products.Count(p => p.IsActive && p.Stock > 0),
                 OutOfStockProducts = db.Products.Count(p => p.IsActive && p.Stock == 0),
                 NewestOrders = db.ShopOrders.Include(o => o.Account).OrderByDescending(o => o.OrderDate).ThenByDescending(o => o.OrderId).Take(5).ToList()
             };

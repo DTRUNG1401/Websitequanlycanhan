@@ -22,7 +22,7 @@ namespace TodoListMVC.Areas.Admin.Controllers
             }
             if (filter == "dang-ban")
             {
-                products = products.Where(p => p.IsActive);
+                products = products.Where(p => p.IsActive && p.Stock > 0);
             }
             else if (filter == "het-hang")
             {
@@ -60,7 +60,7 @@ namespace TodoListMVC.Areas.Admin.Controllers
                 Types = db.ProductTypes.OrderBy(t => t.ProductTypeId).ToList(),
                 Products = new PagedList<ProductRow>(rows, page, PageSize),
                 TotalCount = db.Products.Count(),
-                OnSaleCount = db.Products.Count(p => p.IsActive),
+                OnSaleCount = db.Products.Count(p => p.IsActive && p.Stock > 0),
                 OutOfStockCount = db.Products.Count(p => p.IsActive && p.Stock == 0),
                 HiddenCount = db.Products.Count(p => !p.IsActive)
             };
