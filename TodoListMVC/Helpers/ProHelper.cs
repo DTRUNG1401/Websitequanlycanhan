@@ -81,12 +81,6 @@ namespace TodoListMVC.Helpers
             return lastEnd.HasValue ? lastEnd.Value : now;
         }
 
-        // Số tiền được giảm khi mua hàng, làm tròn xuống đến đồng
-        public static decimal DiscountOf(decimal amount)
-        {
-            return decimal.Floor(amount * ProBenefits.ShopDiscountPercent / 100m);
-        }
-
         // Phần trăm tiết kiệm so với mua lẻ từng tháng theo giá gói ngắn nhất
         public static int SavingPercent(ServicePlan plan, ServicePlan basePlan)
         {

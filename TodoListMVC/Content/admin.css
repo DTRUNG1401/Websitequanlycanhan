@@ -393,26 +393,7 @@
     overflow-wrap: anywhere;
 }
 
-/* ---------- Cửa hàng ---------- */
-.product-thumb-sm {
-    flex-shrink: 0;
-    width: 56px;
-    height: 42px;
-    border: 1px solid var(--tl-gray-200);
-    border-radius: var(--tl-radius-sm);
-    object-fit: cover;
-}
-
-.product-preview {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    border: 1px solid var(--tl-gray-200);
-    border-radius: var(--tl-radius);
-    object-fit: cover;
-}
-
+/* ---------- Danh sách thông tin gọn, nhãn cạnh tiêu đề ---------- */
 .detail-list-sm > div {
     grid-template-columns: 100px minmax(0, 1fr);
 }

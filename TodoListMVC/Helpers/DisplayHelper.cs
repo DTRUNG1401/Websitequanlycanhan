@@ -138,12 +138,6 @@ namespace TodoListMVC.Helpers
             return amount.ToString("N0", Money) + " ₫";
         }
 
-        // 2 -> "DH00002"
-        public static string OrderCode(int orderId)
-        {
-            return "DH" + orderId.ToString("D5", Inv);
-        }
-
         // 2 -> "DK00002" (mã đăng ký gói, ghi vào nội dung chuyển khoản)
         public static string SubscriptionCode(int subscriptionId)
         {
@@ -178,26 +172,6 @@ namespace TodoListMVC.Helpers
                 case TicketStatus.Waiting:
                     return "status-pending";
                 case TicketStatus.Answered:
-                    return "status-done";
-                default:
-                    return "status-cancelled";
-            }
-        }
-
-        public static string ProductImage(string imageFile)
-        {
-            return string.IsNullOrEmpty(imageFile) ? "~/Content/images/products/chua-co-anh.svg" : "~/Content/" + imageFile;
-        }
-
-        public static string OrderStatusCss(string status)
-        {
-            switch (status)
-            {
-                case OrderStatus.Pending:
-                    return "status-pending";
-                case OrderStatus.Shipping:
-                    return "status-doing";
-                case OrderStatus.Delivered:
                     return "status-done";
                 default:
                     return "status-cancelled";

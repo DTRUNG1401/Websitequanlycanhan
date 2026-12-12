@@ -91,89 +91,6 @@ GO
 CREATE NONCLUSTERED INDEX IX_SubTask_TodoId ON dbo.SubTask (TodoId);
 GO
 
-/* ---- Cửa hàng ---- */
-CREATE TABLE dbo.ProductType
-(
-    ProductTypeId INT            IDENTITY(1,1) NOT NULL,
-    TypeName      NVARCHAR(100)  NOT NULL,
-
-    CONSTRAINT PK_ProductType PRIMARY KEY (ProductTypeId),
-    CONSTRAINT UQ_ProductType_TypeName UNIQUE (TypeName)
-);
-GO
-
-CREATE TABLE dbo.Product
-(
-    ProductId     INT            IDENTITY(1,1) NOT NULL,
-    ProductTypeId INT            NOT NULL,
-    ProductName   NVARCHAR(200)  NOT NULL,
-    Description   NVARCHAR(MAX)  NULL,
-    Price         DECIMAL(18,0)  NOT NULL,
-    Stock         INT            NOT NULL CONSTRAINT DF_Product_Stock DEFAULT (0),
-    ImageFile     NVARCHAR(200)  NULL,
-    IsActive      BIT            NOT NULL CONSTRAINT DF_Product_IsActive DEFAULT (1),
-    CreatedDate   DATETIME       NOT NULL CONSTRAINT DF_Product_CreatedDate DEFAULT (GETDATE()),
-
-    CONSTRAINT PK_Product PRIMARY KEY (ProductId),
-    CONSTRAINT FK_Product_ProductType FOREIGN KEY (ProductTypeId)
-        REFERENCES dbo.ProductType (ProductTypeId),
-    CONSTRAINT CK_Product_Price CHECK (Price >= 0),
-    CONSTRAINT CK_Product_Stock CHECK (Stock >= 0)
-);
-GO
-
-CREATE NONCLUSTERED INDEX IX_Product_ProductTypeId ON dbo.Product (ProductTypeId);
-GO
-
-CREATE TABLE dbo.ShopOrder
-(
-    OrderId       INT            IDENTITY(1,1) NOT NULL,
-    AccountId     INT            NOT NULL,
-    OrderDate     DATETIME       NOT NULL CONSTRAINT DF_ShopOrder_OrderDate DEFAULT (GETDATE()),
-    ReceiverName  NVARCHAR(100)  NOT NULL,
-    Phone         VARCHAR(15)    NOT NULL,
-    Address       NVARCHAR(300)  NOT NULL,
-    Note          NVARCHAR(500)  NULL,
-    PaymentMethod NVARCHAR(50)   NOT NULL,
-    Status        NVARCHAR(30)   NOT NULL CONSTRAINT DF_ShopOrder_Status DEFAULT (N'Chờ xác nhận'),
-    DiscountAmount DECIMAL(18,0) NOT NULL CONSTRAINT DF_ShopOrder_DiscountAmount DEFAULT (0),
-    TotalAmount   DECIMAL(18,0)  NOT NULL,
-
-    CONSTRAINT PK_ShopOrder PRIMARY KEY (OrderId),
-    CONSTRAINT FK_ShopOrder_Account FOREIGN KEY (AccountId)
-        REFERENCES dbo.Account (AccountId) ON DELETE CASCADE,
-    CONSTRAINT CK_ShopOrder_PaymentMethod CHECK (PaymentMethod IN (N'Thanh toán khi nhận hàng', N'Chuyển khoản ngân hàng')),
-    CONSTRAINT CK_ShopOrder_Status CHECK (Status IN (N'Chờ xác nhận', N'Đang giao', N'Đã giao', N'Đã hủy')),
-    CONSTRAINT CK_ShopOrder_DiscountAmount CHECK (DiscountAmount >= 0),
-    CONSTRAINT CK_ShopOrder_TotalAmount CHECK (TotalAmount >= 0)
-);
-GO
-
-CREATE NONCLUSTERED INDEX IX_ShopOrder_AccountId ON dbo.ShopOrder (AccountId);
-GO
-
-CREATE TABLE dbo.OrderDetail
-(
-    OrderDetailId INT            IDENTITY(1,1) NOT NULL,
-    OrderId       INT            NOT NULL,
-    ProductId     INT            NOT NULL,
-    Quantity      INT            NOT NULL,
-    UnitPrice     DECIMAL(18,0)  NOT NULL,
-
-    CONSTRAINT PK_OrderDetail PRIMARY KEY (OrderDetailId),
-    CONSTRAINT FK_OrderDetail_ShopOrder FOREIGN KEY (OrderId)
-        REFERENCES dbo.ShopOrder (OrderId) ON DELETE CASCADE,
-    CONSTRAINT FK_OrderDetail_Product FOREIGN KEY (ProductId)
-        REFERENCES dbo.Product (ProductId),
-    CONSTRAINT UQ_OrderDetail_Order_Product UNIQUE (OrderId, ProductId),
-    CONSTRAINT CK_OrderDetail_Quantity CHECK (Quantity > 0),
-    CONSTRAINT CK_OrderDetail_UnitPrice CHECK (UnitPrice >= 0)
-);
-GO
-
-CREATE NONCLUSTERED INDEX IX_OrderDetail_ProductId ON dbo.OrderDetail (ProductId);
-GO
-
 CREATE TABLE dbo.ServicePlan
 (
     PlanId        INT            IDENTITY(1,1) NOT NULL,
@@ -361,65 +278,6 @@ INSERT INTO dbo.SubTask (TodoId, Title, IsDone) VALUES
 (18, N'Ghép báo cáo', 0);
 GO
 
-/* ---- Loại sản phẩm ---- */
-SET IDENTITY_INSERT dbo.ProductType ON;
-INSERT INTO dbo.ProductType (ProductTypeId, TypeName) VALUES
-(1, N'Sổ và giấy ghi chú'),
-(2, N'Bút và dụng cụ'),
-(3, N'Lịch và bảng kế hoạch');
-SET IDENTITY_INSERT dbo.ProductType OFF;
-GO
-
-/* ---- Sản phẩm ---- */
-SET IDENTITY_INSERT dbo.Product ON;
-INSERT INTO dbo.Product (ProductId, ProductTypeId, ProductName, Description, Price, Stock, ImageFile, IsActive, CreatedDate) VALUES
-(1, 1, N'Sổ kế hoạch A5 bìa da',
-    N'Sổ khổ A5, 200 trang giấy kẻ chấm, bìa da mềm có dây buộc. Phù hợp để ghi việc cần làm, ghi chú bài học và lên kế hoạch tuần.',
-    89000, 48, N'images/products/so-ke-hoach-a5.svg', 1, DATEADD(DAY, -40, GETDATE())),
-(2, 1, N'Sổ planner tuần 2027',
-    N'Mỗi trang đôi là một tuần: bên trái chia 7 ngày, bên phải là ô mục tiêu và việc quan trọng. Có lịch năm và trang tổng kết tháng.',
-    119000, 30, N'images/products/so-planner-tuan.svg', 1, DATEADD(DAY, -35, GETDATE())),
-(3, 1, N'Giấy note 5 màu (500 tờ)',
-    N'Giấy ghi chú dán được, 5 màu pastel, mỗi màu 100 tờ. Dán lên màn hình, sách vở để nhắc việc.',
-    25000, 118, N'images/products/giay-note.svg', 1, DATEADD(DAY, -30, GETDATE())),
-(4, 2, N'Bộ bút highlight pastel 6 màu',
-    N'Bút dạ quang đầu dẹt, mực màu pastel không lem. Dùng để đánh dấu việc ưu tiên trong sổ kế hoạch.',
-    45000, 79, N'images/products/but-highlight.svg', 1, DATEADD(DAY, -28, GETDATE())),
-(5, 2, N'Hộp bút gel 0.5 mm (10 cây)',
-    N'Bút gel ngòi 0.5 mm, mực đen viết êm, khô nhanh. Hộp 10 cây.',
-    55000, 60, N'images/products/but-gel.svg', 1, DATEADD(DAY, -20, GETDATE())),
-(6, 2, N'Đồng hồ hẹn giờ Pomodoro',
-    N'Đồng hồ đếm ngược 60 phút, xoay để hẹn giờ, chuông báo khi hết giờ. Giúp tập trung làm việc theo từng khoảng 25 phút.',
-    99000, 25, N'images/products/dong-ho-pomodoro.svg', 1, DATEADD(DAY, -15, GETDATE())),
-(7, 3, N'Lịch để bàn 2027',
-    N'Lịch để bàn 12 tháng, mỗi tháng có ô trống để ghi lịch hẹn và hạn nộp bài.',
-    65000, 40, N'images/products/lich-de-ban.svg', 1, DATEADD(DAY, -12, GETDATE())),
-(8, 3, N'Bảng kế hoạch tuần từ tính',
-    N'Bảng từ tính dán tủ lạnh, kẻ sẵn 7 ngày, kèm 1 bút lông viết bảng xóa được.',
-    159000, 14, N'images/products/bang-tu-tinh.svg', 1, DATEADD(DAY, -10, GETDATE())),
-(9, 1, N'Bộ nhãn dán đánh dấu trang',
-    N'240 nhãn dán nhỏ 6 màu để đánh dấu trang sách, chia mục trong sổ.',
-    19000, 0, N'images/products/nhan-dan.svg', 1, DATEADD(DAY, -5, GETDATE()));
-SET IDENTITY_INSERT dbo.Product OFF;
-GO
-
-/* ---- Đơn hàng mẫu ---- */
-SET IDENTITY_INSERT dbo.ShopOrder ON;
-INSERT INTO dbo.ShopOrder (OrderId, AccountId, OrderDate, ReceiverName, Phone, Address, Note, PaymentMethod, Status, TotalAmount) VALUES
-(1, 2, DATEADD(DAY, -10, GETDATE()), N'Nguyễn Minh Anh', '0901234567', N'12 Nguyễn Tất Thành, Phường 13, Quận 4, TP. Hồ Chí Minh',
-    NULL, N'Thanh toán khi nhận hàng', N'Đã giao', 134000),
-(2, 2, DATEADD(HOUR, -20, GETDATE()), N'Nguyễn Minh Anh', '0901234567', N'12 Nguyễn Tất Thành, Phường 13, Quận 4, TP. Hồ Chí Minh',
-    N'Giao giờ hành chính', N'Chuyển khoản ngân hàng', N'Chờ xác nhận', 209000);
-SET IDENTITY_INSERT dbo.ShopOrder OFF;
-GO
-
-INSERT INTO dbo.OrderDetail (OrderId, ProductId, Quantity, UnitPrice) VALUES
-(1, 1, 1, 89000),
-(1, 4, 1, 45000),
-(2, 8, 1, 159000),
-(2, 3, 2, 25000);
-GO
-
 /* ---- Gói dịch vụ Pro ---- */
 SET IDENTITY_INSERT dbo.ServicePlan ON;
 INSERT INTO dbo.ServicePlan (PlanId, PlanName, Months, Price, Description, IsActive) VALUES
@@ -450,8 +308,8 @@ INSERT INTO dbo.SupportTicket (TicketId, AccountId, Subject, Content, IsPriority
     0, N'Đã trả lời', DATEADD(DAY, -5, GETDATE()),
     N'Tài khoản miễn phí tạo được tối đa 5 danh sách. Bạn có thể gộp bớt danh sách hoặc nâng cấp gói Pro để tạo không giới hạn.',
     DATEADD(HOUR, 5, DATEADD(DAY, -5, GETDATE()))),
-(3, 2, N'Đơn hàng DH00002 khi nào được giao?',
-    N'Mình đặt hàng hôm qua, chọn chuyển khoản và đã chuyển tiền. Khi nào đơn được xác nhận và giao ạ?',
+(3, 2, N'Có cách nào cho công việc tự lặp lại hằng tuần không?',
+    N'Thứ Sáu nào mình cũng phải gửi báo cáo tuần. Có cách nào để công việc này tự tạo lại mỗi tuần, không phải gõ lại không ạ?',
     0, N'Chờ trả lời', DATEADD(HOUR, -3, GETDATE()), NULL, NULL);
 SET IDENTITY_INSERT dbo.SupportTicket OFF;
 GO
@@ -461,10 +319,6 @@ SELECT N'Account' AS [Bảng], COUNT(*) AS [Số dòng] FROM dbo.Account
 UNION ALL SELECT N'Category', COUNT(*) FROM dbo.Category
 UNION ALL SELECT N'TodoItem', COUNT(*) FROM dbo.TodoItem
 UNION ALL SELECT N'SubTask', COUNT(*) FROM dbo.SubTask
-UNION ALL SELECT N'ProductType', COUNT(*) FROM dbo.ProductType
-UNION ALL SELECT N'Product', COUNT(*) FROM dbo.Product
-UNION ALL SELECT N'ShopOrder', COUNT(*) FROM dbo.ShopOrder
-UNION ALL SELECT N'OrderDetail', COUNT(*) FROM dbo.OrderDetail
 UNION ALL SELECT N'ServicePlan', COUNT(*) FROM dbo.ServicePlan
 UNION ALL SELECT N'Subscription', COUNT(*) FROM dbo.Subscription
 UNION ALL SELECT N'SupportTicket', COUNT(*) FROM dbo.SupportTicket;

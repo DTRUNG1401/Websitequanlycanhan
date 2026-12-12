@@ -35,11 +35,10 @@
                 }
                 else
                 {
-                    <p class="plan-now-sub">Nâng cấp để tạo không giới hạn danh sách và được giảm giá khi mua hàng.</p>
+                    <p class="plan-now-sub">Nâng cấp để tạo không giới hạn danh sách và dùng thêm các tính năng Pro.</p>
                 }
                 <dl class="detail-list detail-list-sm mb-0">
                     <div><dt>Danh sách</dt><dd>@Model.CategoryCount @(Model.IsPro ? "(không giới hạn)" : "/ " + ProBenefits.FreeCategoryLimit)</dd></div>
-                    <div><dt>Giảm giá</dt><dd>@(Model.IsPro ? "Giảm " + ProBenefits.ShopDiscountPercent + "% mỗi đơn hàng" : "Không")</dd></div>
                     <div><dt>Hỗ trợ</dt><dd>@(Model.IsPro ? "Được trả lời trước" : "Trả lời theo thứ tự")</dd></div>
                 </dl>
             </div>
@@ -80,7 +79,6 @@
                 <div class="box-body">
                     <ul class="benefit-list">
                         <li><i class="bi bi-check2" aria-hidden="true"></i> Tạo không giới hạn danh sách công việc</li>
-                        <li><i class="bi bi-check2" aria-hidden="true"></i> Giảm @ProBenefits.ShopDiscountPercent% cho mọi đơn hàng ở cửa hàng</li>
                         <li><i class="bi bi-check2" aria-hidden="true"></i> Yêu cầu hỗ trợ được trả lời trước</li>
                         <li><i class="bi bi-check2" aria-hidden="true"></i> Nhãn PRO cạnh tên của bạn</li>
                     </ul>

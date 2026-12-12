@@ -52,18 +52,13 @@ namespace TodoListMVC.Areas.Admin.Controllers
                 OverdueTodos = db.TodoItems.Count(t => t.Status != TodoStatus.Done && t.DueDate < now),
                 NewestAccounts = db.Accounts.OrderByDescending(a => a.CreatedDate).ThenByDescending(a => a.AccountId).Take(5).ToList(),
                 Activity = activity,
-                PendingOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Pending),
-                ShippingOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Shipping),
-                DeliveredOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Delivered),
-                Revenue = db.ShopOrders.Where(o => o.Status == OrderStatus.Delivered).Sum(o => (decimal?)o.TotalAmount) ?? 0,
-                ActiveProducts = db.Products.Count(p => p.IsActive && p.Stock > 0),
-                OutOfStockProducts = db.Products.Count(p => p.IsActive && p.Stock == 0),
-                NewestOrders = db.ShopOrders.Include(o => o.Account).OrderByDescending(o => o.OrderDate).ThenByDescending(o => o.OrderId).Take(5).ToList(),
                 ProAccounts = db.Subscriptions.ActiveAt(now).Select(s => s.AccountId).Distinct().Count(),
                 PendingSubscriptions = db.Subscriptions.Count(s => s.Status == SubscriptionStatus.Pending),
                 ServiceRevenue = db.Subscriptions.Where(s => s.Status == SubscriptionStatus.Confirmed).Sum(s => (decimal?)s.Price) ?? 0,
                 WaitingTickets = db.SupportTickets.Count(t => t.Status == TicketStatus.Waiting),
-                PriorityTickets = db.SupportTickets.Count(t => t.Status == TicketStatus.Waiting && t.IsPriority)
+                PriorityTickets = db.SupportTickets.Count(t => t.Status == TicketStatus.Waiting && t.IsPriority),
+                NewestSubscriptions = db.Subscriptions.Include(s => s.Account).Include(s => s.ServicePlan)
+                    .OrderByDescending(s => s.RegisterDate).ThenByDescending(s => s.SubscriptionId).Take(5).ToList()
             };
             return View(model);
         }

@@ -15,21 +15,13 @@ namespace TodoListMVC.Models.ViewModels
         public int OverdueTodos { get; set; }
         public List<Account> NewestAccounts { get; set; }
 
-        // Cửa hàng
-        public int PendingOrders { get; set; }
-        public int ShippingOrders { get; set; }
-        public decimal Revenue { get; set; }
-        public int DeliveredOrders { get; set; }
-        public int ActiveProducts { get; set; }
-        public int OutOfStockProducts { get; set; }
-        public List<ShopOrder> NewestOrders { get; set; }
-
         // Dịch vụ
         public int ProAccounts { get; set; }
         public int PendingSubscriptions { get; set; }
         public decimal ServiceRevenue { get; set; }
         public int WaitingTickets { get; set; }
         public int PriorityTickets { get; set; }
+        public List<Subscription> NewestSubscriptions { get; set; }
 
         // Số công việc được tạo / hoàn thành trong 7 ngày gần nhất
         public List<DailyActivity> Activity { get; set; }

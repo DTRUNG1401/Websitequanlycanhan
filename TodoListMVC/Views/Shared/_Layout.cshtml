@@ -5,7 +5,6 @@
     string initial = fullName.Trim().Length > 0 ? fullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper() : "?";
     string activeNav = ViewBag.ActiveNav as string;
     string searchKeyword = ViewBag.SearchKeyword as string;
-    int cartCount = ShoppingCart.CountIn(Session);
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -40,14 +39,6 @@
             <input type="search" id="headerSearch" name="keyword" value="@searchKeyword" class="form-control" placeholder="Tìm công việc..." maxlength="100" />
         </form>
         <div class="app-header-actions">
-            <a class="cart-link" href="@Url.Action("Index", "Cart", new { area = "" })" title="Giỏ hàng">
-                <i class="bi bi-cart3" aria-hidden="true"></i>
-                @if (cartCount > 0)
-                {
-                    <span class="cart-badge">@cartCount</span>
-                }
-                <span class="visually-hidden">Giỏ hàng (@cartCount sản phẩm)</span>
-            </a>
             <a class="btn btn-accent btn-sm" href="@Url.Action("Create", "Todo", new { area = "" })">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-sm-inline"> Thêm công việc</span><span class="visually-hidden d-sm-none">Thêm công việc</span>
             </a>
