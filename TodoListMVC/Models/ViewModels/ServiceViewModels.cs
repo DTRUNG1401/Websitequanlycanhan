@@ -18,19 +18,12 @@ namespace TodoListMVC.Models.ViewModels
     {
         public List<PlanCardViewModel> Plans { get; set; }
         public DateTime? ProUntil { get; set; }
-        public DateTime? TrialUntil { get; set; }
         public Subscription Pending { get; set; }
         public int CategoryCount { get; set; }
 
         public bool IsPro
         {
             get { return ProUntil.HasValue; }
-        }
-
-        // Đang là Pro nhờ 14 ngày dùng thử, chưa có gói trả phí nối tiếp
-        public bool IsTrial
-        {
-            get { return TrialUntil.HasValue && ProUntil.HasValue && ProUntil.Value <= TrialUntil.Value; }
         }
     }
 
@@ -45,7 +38,6 @@ namespace TodoListMVC.Models.ViewModels
     {
         public DateTime Now { get; set; }
         public DateTime? ProUntil { get; set; }
-        public DateTime? TrialUntil { get; set; }
         public int CategoryCount { get; set; }
         public string TransferNote { get; set; }
         public List<Subscription> Subscriptions { get; set; }
@@ -53,11 +45,6 @@ namespace TodoListMVC.Models.ViewModels
         public bool IsPro
         {
             get { return ProUntil.HasValue; }
-        }
-
-        public bool IsTrial
-        {
-            get { return TrialUntil.HasValue && ProUntil.HasValue && ProUntil.Value <= TrialUntil.Value; }
         }
 
         public int DaysLeft

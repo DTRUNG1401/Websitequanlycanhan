@@ -86,9 +86,6 @@ namespace TodoListMVC.Models
     {
         public const int FreeCategoryLimit = 5;
         public const int FreeSubTaskLimit = 5;
-
-        // Tài khoản mới được dùng thử Pro miễn phí trong 14 ngày kể từ lúc đăng ký
-        public const int TrialDays = 14;
     }
 
     public static class CategoryColors

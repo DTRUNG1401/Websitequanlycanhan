@@ -20,11 +20,7 @@
         <section class="box plan-now h-100 @(Model.IsPro ? "is-pro" : "")" aria-labelledby="now-title">
             <div class="box-body">
                 <h2 id="now-title" class="plan-now-title">
-                    @if (Model.IsTrial)
-                    {
-                        <span class="pro-badge">PRO</span> @:Đang dùng thử Pro
-                    }
-                    else if (Model.IsPro)
+                    @if (Model.IsPro)
                     {
                         <span class="pro-badge">PRO</span> @:Tài khoản Pro
                     }
@@ -33,11 +29,7 @@
                         @:Tài khoản miễn phí
                     }
                 </h2>
-                @if (Model.IsTrial)
-                {
-                    <p class="plan-now-sub">Dùng thử miễn phí đến hết ngày @DisplayHelper.FormatDate(Model.ProUntil.Value), còn @Model.DaysLeft ngày</p>
-                }
-                else if (Model.IsPro)
+                @if (Model.IsPro)
                 {
                     <p class="plan-now-sub">Hết hạn ngày @DisplayHelper.FormatDate(Model.ProUntil.Value), còn @Model.DaysLeft ngày</p>
                 }
@@ -69,17 +61,6 @@
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-outline-danger btn-sm">Hủy đăng ký</button>
                     }
-                </div>
-            </section>
-        }
-        else if (Model.IsTrial)
-        {
-            <section class="box h-100" aria-labelledby="trial-title">
-                <div class="box-head"><h2 id="trial-title"><i class="bi bi-gift" aria-hidden="true"></i> Giữ quyền lợi Pro sau khi hết dùng thử</h2></div>
-                <div class="box-body">
-                    <p>Đăng ký gói Pro bất kỳ lúc nào, thời gian mới được cộng nối tiếp sau ngày @DisplayHelper.FormatDate(Model.ProUntil.Value) nên bạn không mất ngày dùng thử nào.</p>
-                    <p>Hết dùng thử mà chưa đăng ký, tài khoản tự chuyển về gói miễn phí. Danh sách, công việc và việc con vẫn giữ nguyên.</p>
-                    <a href="@Url.Action("Index")" class="btn btn-accent">Xem các gói Pro</a>
                 </div>
             </section>
         }

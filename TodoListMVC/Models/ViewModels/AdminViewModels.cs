@@ -17,7 +17,6 @@ namespace TodoListMVC.Models.ViewModels
 
         // Dịch vụ
         public int ProAccounts { get; set; }
-        public int TrialAccounts { get; set; }
         public int PendingSubscriptions { get; set; }
         public decimal ServiceRevenue { get; set; }
         public int WaitingTickets { get; set; }
