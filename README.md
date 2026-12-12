@@ -9,6 +9,7 @@
   **nâng cấp gói Pro** và **gửi yêu cầu hỗ trợ**.
 - **Gói Pro**: danh sách và việc con không giới hạn, **việc lặp lại** (hằng ngày / tuần / tháng), **lịch theo tuần**,
   **thống kê năng suất**, **chia sẻ danh sách** cho người khác cùng làm, yêu cầu hỗ trợ được trả lời trước.
+  Tài khoản mới được **dùng thử Pro miễn phí 14 ngày** kể từ lúc đăng ký.
 - **Quản trị viên** (Area `Admin`): số liệu toàn hệ thống, quản lý tài khoản (khóa / mở khóa, cấp / bỏ quyền quản trị,
   đặt lại mật khẩu, xóa), **xác nhận đăng ký gói Pro**, sửa bảng giá gói và **trả lời yêu cầu hỗ trợ**.
   Quản trị viên **không xem được nội dung công việc** của người dùng.
@@ -127,9 +128,9 @@ Nếu ở Bước 4 bạn kết nối SSMS bằng tên server khác thì sửa p
 | Người dùng có sẵn dữ liệu mẫu | `demo` | `123456` | Tài khoản miễn phí: 4 danh sách, 15 công việc, được `binh` chia sẻ danh sách "Đồ án môn Web", 2 lần đăng ký gói Pro (1 đã hết hạn, 1 đang chờ xác nhận), 3 yêu cầu hỗ trợ |
 | Người dùng gói Pro | `binh` | `123456` | Đang dùng Pro 12 tháng: thử lịch tuần, thống kê, việc lặp lại, trang chia sẻ danh sách |
 | Quản trị viên | `admin` | `123456` | Vào trang quản trị: menu tên người dùng → **Trang quản trị**, hoặc `http://localhost:50790/Admin` |
-| Người dùng đang bị khóa | `lan` | `123456` | Đăng nhập sẽ bị từ chối – dùng để thử chức năng khóa / mở khóa |
+| Người dùng đang bị khóa | `lan` | `123456` | Đăng nhập sẽ bị từ chối – dùng để thử chức năng khóa / mở khóa (tài khoản tạo 3 ngày trước nên đang trong thời gian dùng thử) |
 
-Hoặc bấm **Đăng ký miễn phí** để tạo tài khoản mới (tự có sẵn danh sách "Việc chung").
+Hoặc bấm **Đăng ký dùng thử 14 ngày miễn phí** để tạo tài khoản mới (tự có sẵn danh sách "Việc chung", dùng được mọi tính năng Pro trong 14 ngày).
 
 ---
 
@@ -152,7 +153,7 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 ## 5. Chức năng chính
 
 **Trang công khai** (không cần đăng nhập)
-1. Trang giới thiệu website (`/`), Giới thiệu, Liên hệ; đăng ký, đăng nhập. Đã đăng nhập thì `/` chuyển thẳng vào trang Tổng quan.
+1. Trang giới thiệu website (`/`): giới thiệu ngắn, 6 chức năng chính, khối gói Pro và dùng thử 14 ngày, 3 bước bắt đầu. Trang Giới thiệu, Liên hệ; đăng ký dùng thử, đăng nhập. Đã đăng nhập thì `/` chuyển thẳng vào trang Tổng quan.
 
 **Người dùng** (phải đăng nhập)
 1. **Tổng quan** (`/Dashboard`): lời chào theo giờ, 4 ô số liệu (cần làm hôm nay, quá hạn, đang làm, xong trong tuần), danh sách việc Hôm nay / Quá hạn / 7 ngày tới, tiến độ chung, tiến độ từng danh sách, việc vừa hoàn thành.
@@ -165,6 +166,9 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 8. Menu trái: Tổng quan, Hôm nay, 7 ngày tới, Quá hạn (kèm số việc), Tất cả, Lịch, Thống kê, Đã hoàn thành, các danh sách (kèm số việc chưa xong), nhóm **Được chia sẻ với tôi**, nhóm Dịch vụ (Gói Pro, Hỗ trợ). Ô tìm kiếm trên thanh đầu trang; phím tắt **N** để nhảy vào ô thêm nhanh.
 
 **Quyền lợi gói Pro** (tài khoản miễn phí thấy trang giới thiệu và nút nâng cấp)
+
+Dùng thử: 14 ngày đầu kể từ ngày tạo tài khoản (`Account.CreatedDate`) được tính là Pro, không cần đăng ký gói, không thêm bảng hay cột nào. Hết 14 ngày tài khoản tự về mức miễn phí, dữ liệu giữ nguyên. Đăng ký gói trong lúc dùng thử thì gói được nối tiếp sau ngày hết dùng thử. Trang Gói Pro và Gói của tôi hiện "Đang dùng thử Pro" và số ngày còn lại; trang tổng quan quản trị hiện số tài khoản đang dùng thử.
+
 1. **Không giới hạn** số danh sách (miễn phí tối đa 5) và số việc con trong mỗi công việc (miễn phí tối đa 5).
 2. **Việc lặp lại**: chọn Hằng ngày / Hằng tuần / Hằng tháng cho công việc có hạn. Khi đánh dấu xong, website tự tạo lần kế tiếp với hạn mới (luôn sau thời điểm hiện tại), chép theo các việc con ở trạng thái chưa xong.
 3. **Lịch tuần** (`/Todo/Week`): mỗi ngày một cột từ thứ 2 đến chủ nhật, công việc xếp theo giờ hạn, nút thêm việc cho từng ngày, chuyển tuần trước / tuần sau; điện thoại xem dạng danh sách theo ngày.
@@ -233,12 +237,12 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 Project được viết trên Linux (không có Visual Studio/MSBuild cho .NET Framework), nên đã kiểm tra bằng các bước tự động:
 - Biên dịch **toàn bộ code C# và cả 50 file view Razor** (sinh code bằng chính Razor 3 của MVC 5) trên reference assemblies .NET Framework 4.8 với đúng các DLL NuGet: **0 lỗi, 0 cảnh báo**.
 - Phân tích cú pháp script SQL bằng T-SQL ScriptDom của Microsoft: 0 lỗi; số giá trị trong mọi lệnh INSERT khớp số cột.
-- Cho Entity Framework 6.4.4 tự dựng mô hình từ `TodoListDBContext` rồi so khớp với script: tên 8 bảng, tên / kiểu / độ dài / NULL / decimal(18,0) của từng cột, 8 khóa ngoại và `ON DELETE CASCADE` **khớp hoàn toàn**; 71 truy vấn LINQ (6 tab × 4 cách sắp xếp, tổng quan, lịch tháng, lịch tuần, thống kê, chia sẻ danh sách, thống kê quản trị, gói Pro, hỗ trợ...) dịch được sang SQL có tham số.
+- Cho Entity Framework 6.4.4 tự dựng mô hình từ `TodoListDBContext` rồi so khớp với script: tên 8 bảng, tên / kiểu / độ dài / NULL / decimal(18,0) của từng cột, 8 khóa ngoại và `ON DELETE CASCADE` **khớp hoàn toàn**; 73 truy vấn LINQ (6 tab × 4 cách sắp xếp, tổng quan, lịch tháng, lịch tuần, thống kê, chia sẻ danh sách, thống kê quản trị, gói Pro, hỗ trợ...) dịch được sang SQL có tham số.
 - Chạy thử: mật khẩu `123456` của 4 tài khoản mẫu kiểm tra đúng với salt trong script; hàm hiển thị hạn, ghép ngày + giờ, cập nhật ngày hoàn thành cho kết quả đúng; tính hạn lần lặp kế tiếp (hằng ngày, hằng tuần khi xong sớm / xong trễ, hằng tháng vào ngày 31) đúng; phần trăm tiết kiệm của gói, tình trạng gói (chờ đến lượt / đang dùng / hết hạn), các tab lọc đăng ký cho kết quả đúng.
 - Chụp các trang ở bề rộng 375px, 768px, 1280px trên bản xem trước dựng từ đúng CSS và markup của các view, thử đăng nhập, thêm nhanh, đánh dấu hoàn thành, việc con, lịch, khóa tài khoản: không lỗi JavaScript, không trang nào cuộn ngang.
 - Chụp các trang lịch tuần, thống kê, chia sẻ danh sách, danh sách được chia sẻ (cả khi chưa có Pro) ở 375px và 1280px: không trang nào cuộn ngang.
 - Chụp các trang Gói Pro, đăng ký gói, Gói của tôi, Hỗ trợ, quản trị đăng ký gói / trả lời hỗ trợ ở 375px và 1280px: không trang nào cuộn ngang.
-- Rà toàn bộ 265 liên kết `Url.Action` / `Html.BeginForm` / `RedirectToAction` đều trỏ tới action có thật; mọi action POST có `[ValidateAntiForgeryToken]`; mọi file đều có trong `.csproj`.
+- Rà toàn bộ 268 liên kết `Url.Action` / `Html.BeginForm` / `RedirectToAction` đều trỏ tới action có thật; mọi action POST có `[ValidateAntiForgeryToken]`; mọi file đều có trong `.csproj`.
 
 Do không chạy được IIS Express + SQL Server trên Linux, bạn hãy chạy thử theo **Bước 6** trên Windows; nếu gặp lỗi xem mục 4.
 
