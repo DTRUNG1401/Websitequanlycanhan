@@ -1,0 +1,9 @@
+﻿@model TodoListMVC.Models.ViewModels.BankInfoModel
+<dl class="bank-info">
+    <div><dt>Ngân hàng</dt><dd>@BankInfo.BankName</dd></div>
+    <div><dt>Số tài khoản</dt><dd class="bank-number">@BankInfo.AccountNumber</dd></div>
+    <div><dt>Chủ tài khoản</dt><dd>@BankInfo.AccountName</dd></div>
+    <div><dt>Số tiền</dt><dd class="fw-bold">@DisplayHelper.FormatMoney(Model.Amount)</dd></div>
+    <div><dt>Nội dung</dt><dd class="bank-note">@Model.TransferNote</dd></div>
+</dl>
+<p class="bank-sample">Thông tin tài khoản trên là thông tin mẫu dùng cho đồ án.</p>

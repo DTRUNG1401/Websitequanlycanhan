@@ -1,0 +1,58 @@
+﻿@model TodoListMVC.Models.SupportTicket
+@{
+    string code = DisplayHelper.TicketCode(Model.TicketId);
+    ViewBag.Title = "Yêu cầu " + code;
+    ViewBag.ActiveNav = "support";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index")">Hỗ trợ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@code</li>
+    </ol>
+</nav>
+
+<div class="app-head">
+    <div>
+        <h1 class="ticket-title">@Model.Subject</h1>
+        <p class="app-head-sub">
+            @code · <span class="status @DisplayHelper.TicketStatusCss(Model.Status)">@Model.Status</span>
+            @if (Model.IsPriority)
+            {
+                <span class="ticket-prio">Ưu tiên</span>
+            }
+        </p>
+    </div>
+    @if (Model.Status != TicketStatus.Closed)
+    {
+        <div class="app-head-actions">
+            @using (Html.BeginForm("Close", "Support", new { id = Model.TicketId }, FormMethod.Post, new { data_confirm = "Đóng yêu cầu " + code + "? Hãy đóng khi vấn đề đã được giải quyết." }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-check2" aria-hidden="true"></i> Đóng yêu cầu</button>
+            }
+        </div>
+    }
+</div>
+
+<div class="ticket-thread">
+    <article class="msg msg-user">
+        <header><strong>Bạn</strong> <span>@DisplayHelper.FormatDateTime(Model.CreatedDate)</span></header>
+        <p class="note-text">@Model.Content</p>
+    </article>
+    @if (!string.IsNullOrEmpty(Model.Reply))
+    {
+        <article class="msg msg-admin">
+            <header><strong>Quản trị viên</strong> <span>@DisplayHelper.FormatDateTime(Model.ReplyDate.Value)</span></header>
+            <p class="note-text">@Model.Reply</p>
+        </article>
+    }
+    else if (Model.Status == TicketStatus.Waiting)
+    {
+        <p class="msg-wait"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Đang chờ quản trị viên trả lời.</p>
+    }
+    @if (Model.Status == TicketStatus.Closed)
+    {
+        <p class="msg-wait"><i class="bi bi-lock" aria-hidden="true"></i> Yêu cầu đã đóng. Nếu cần hỏi thêm, hãy <a href="@Url.Action("Create")">gửi yêu cầu mới</a>.</p>
+    }
+</div>

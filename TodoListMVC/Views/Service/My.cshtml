@@ -1,0 +1,119 @@
+﻿@model TodoListMVC.Models.ViewModels.MySubscriptionViewModel
+@{
+    ViewBag.Title = "Gói của tôi";
+    ViewBag.ActiveNav = "service";
+    var pending = Model.Subscriptions.FirstOrDefault(s => s.Status == SubscriptionStatus.Pending);
+}
+
+<div class="app-head">
+    <div>
+        <h1>Gói của tôi</h1>
+        <p class="app-head-sub">Tình trạng gói Pro và các lần đăng ký</p>
+    </div>
+    <div class="app-head-actions">
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm"><i class="bi bi-gem" aria-hidden="true"></i> Xem các gói</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="box plan-now @(Model.IsPro ? "is-pro" : "")" aria-labelledby="now-title">
+            <div class="box-body">
+                <h2 id="now-title" class="plan-now-title">
+                    @if (Model.IsPro)
+                    {
+                        <span class="pro-badge">PRO</span> @:Tài khoản Pro
+                    }
+                    else
+                    {
+                        @:Tài khoản miễn phí
+                    }
+                </h2>
+                @if (Model.IsPro)
+                {
+                    <p class="plan-now-sub">Hết hạn ngày @DisplayHelper.FormatDate(Model.ProUntil.Value), còn @Model.DaysLeft ngày</p>
+                }
+                else
+                {
+                    <p class="plan-now-sub">Nâng cấp để tạo không giới hạn danh sách và được giảm giá khi mua hàng.</p>
+                }
+                <dl class="detail-list detail-list-sm mb-0">
+                    <div><dt>Danh sách</dt><dd>@Model.CategoryCount @(Model.IsPro ? "(không giới hạn)" : "/ " + ProBenefits.FreeCategoryLimit)</dd></div>
+                    <div><dt>Giảm giá</dt><dd>@(Model.IsPro ? "Giảm " + ProBenefits.ShopDiscountPercent + "% mỗi đơn hàng" : "Không")</dd></div>
+                    <div><dt>Hỗ trợ</dt><dd>@(Model.IsPro ? "Được trả lời trước" : "Trả lời theo thứ tự")</dd></div>
+                </dl>
+                @if (!Model.IsPro && pending == null)
+                {
+                    <a href="@Url.Action("Index")" class="btn btn-accent w-100 mt-3">Nâng cấp Pro</a>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-7">
+        @if (pending != null)
+        {
+            <section class="box" aria-labelledby="pending-title">
+                <div class="box-head">
+                    <h2 id="pending-title"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Đăng ký @DisplayHelper.SubscriptionCode(pending.SubscriptionId) đang chờ xác nhận</h2>
+                </div>
+                <div class="box-body">
+                    <p>Bạn đã đăng ký <strong>@pending.ServicePlan.PlanName</strong> lúc @DisplayHelper.FormatDateTime(pending.RegisterDate). Nếu chưa chuyển khoản, hãy chuyển theo thông tin sau:</p>
+                    @Html.Partial("_BankInfo", new TodoListMVC.Models.ViewModels.BankInfoModel { Amount = pending.Price, TransferNote = Model.TransferNote })
+                    @using (Html.BeginForm("Cancel", "Service", new { id = pending.SubscriptionId }, FormMethod.Post, new { data_confirm = "Hủy đăng ký " + pending.ServicePlan.PlanName + "?" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Hủy đăng ký</button>
+                    }
+                </div>
+            </section>
+        }
+        <section class="box" aria-labelledby="history-title">
+            <div class="box-head"><h2 id="history-title"><i class="bi bi-clock-history" aria-hidden="true"></i> Lịch sử đăng ký</h2></div>
+            @if (Model.Subscriptions.Count == 0)
+            {
+                <p class="box-empty">Bạn chưa đăng ký gói nào.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table sub-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Mã</th>
+                                <th scope="col">Gói</th>
+                                <th scope="col" class="text-end">Số tiền</th>
+                                <th scope="col">Thời gian dùng</th>
+                                <th scope="col">Tình trạng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.Subscriptions)
+                            {
+                                string state = s.StateAt(Model.Now);
+                                <tr>
+                                    <td class="text-nowrap">@DisplayHelper.SubscriptionCode(s.SubscriptionId)</td>
+                                    <td>
+                                        @s.ServicePlan.PlanName
+                                        <span class="d-block small text-muted">Đăng ký @DisplayHelper.FormatDate(s.RegisterDate)</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">@DisplayHelper.FormatMoney(s.Price)</td>
+                                    <td class="text-nowrap">
+                                        @if (s.StartDate.HasValue && s.EndDate.HasValue)
+                                        {
+                                            @DisplayHelper.FormatDate(s.StartDate.Value)@: – @DisplayHelper.FormatDate(s.EndDate.Value)
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">–</span>
+                                        }
+                                    </td>
+                                    <td><span class="status @DisplayHelper.SubscriptionStateCss(state)">@state</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

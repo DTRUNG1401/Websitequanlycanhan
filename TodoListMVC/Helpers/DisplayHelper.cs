@@ -144,6 +144,46 @@ namespace TodoListMVC.Helpers
             return "DH" + orderId.ToString("D5", Inv);
         }
 
+        // 2 -> "DK00002" (mã đăng ký gói, ghi vào nội dung chuyển khoản)
+        public static string SubscriptionCode(int subscriptionId)
+        {
+            return "DK" + subscriptionId.ToString("D5", Inv);
+        }
+
+        // 3 -> "HT00003"
+        public static string TicketCode(int ticketId)
+        {
+            return "HT" + ticketId.ToString("D5", Inv);
+        }
+
+        public static string SubscriptionStateCss(string state)
+        {
+            switch (state)
+            {
+                case SubscriptionStatus.Pending:
+                    return "status-pending";
+                case SubscriptionStatus.Active:
+                    return "status-done";
+                case SubscriptionStatus.Queued:
+                    return "status-doing";
+                default:
+                    return "status-cancelled";
+            }
+        }
+
+        public static string TicketStatusCss(string status)
+        {
+            switch (status)
+            {
+                case TicketStatus.Waiting:
+                    return "status-pending";
+                case TicketStatus.Answered:
+                    return "status-done";
+                default:
+                    return "status-cancelled";
+            }
+        }
+
         public static string ProductImage(string imageFile)
         {
             return string.IsNullOrEmpty(imageFile) ? "~/Content/images/products/chua-co-anh.svg" : "~/Content/" + imageFile;

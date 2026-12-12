@@ -1,0 +1,125 @@
+﻿@model TodoListMVC.Models.ViewModels.ServiceIndexViewModel
+@{
+    ViewBag.Title = "Gói Pro";
+    ViewBag.ActiveNav = "service";
+    string[][] rows =
+    {
+        new[] { "Số danh sách công việc", "Tối đa " + ProBenefits.FreeCategoryLimit, "Không giới hạn" },
+        new[] { "Giảm giá khi mua ở cửa hàng", "Không", "Giảm " + ProBenefits.ShopDiscountPercent + "% mỗi đơn" },
+        new[] { "Yêu cầu hỗ trợ", "Trả lời theo thứ tự", "Được trả lời trước" },
+        new[] { "Nhãn PRO cạnh tên", "Không", "Có" },
+        new[] { "Công việc, việc nhỏ, lịch, xuất Excel", "Có", "Có" }
+    };
+}
+
+<div class="app-head">
+    <div>
+        <h1>Gói Pro</h1>
+        <p class="app-head-sub">Mở thêm quyền lợi cho tài khoản TodoList của bạn</p>
+    </div>
+    <div class="app-head-actions">
+        <a href="@Url.Action("My")" class="btn btn-outline-secondary btn-sm"><i class="bi bi-person-badge" aria-hidden="true"></i> Gói của tôi</a>
+    </div>
+</div>
+
+@if (Model.IsPro)
+{
+    <div class="pro-status is-pro">
+        <span class="pro-badge">PRO</span>
+        <p>Bạn đang dùng gói Pro đến hết ngày <strong>@DisplayHelper.FormatDate(Model.ProUntil.Value)</strong>. Đăng ký thêm sẽ được cộng nối tiếp sau ngày này.</p>
+        <a href="@Url.Action("My")">Xem gói của tôi</a>
+    </div>
+}
+else if (Model.Pending != null)
+{
+    <div class="pro-status is-pending">
+        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+        <p>Bạn đã đăng ký <strong>@Model.Pending.ServicePlan.PlanName</strong> lúc @DisplayHelper.FormatDateTime(Model.Pending.RegisterDate), đang chờ quản trị viên xác nhận.</p>
+        <a href="@Url.Action("My")">Xem chi tiết</a>
+    </div>
+}
+else
+{
+    <div class="pro-status">
+        <i class="bi bi-person" aria-hidden="true"></i>
+        <p>Bạn đang dùng tài khoản miễn phí, đã tạo <strong>@Model.CategoryCount/@ProBenefits.FreeCategoryLimit</strong> danh sách.</p>
+    </div>
+}
+
+<div class="plan-grid">
+    @foreach (var card in Model.Plans)
+    {
+        var p = card.Plan;
+        <article class="plan-card @(card.IsBest ? "is-best" : "")">
+            @if (card.IsBest)
+            {
+                <span class="plan-flag">Tiết kiệm nhất</span>
+            }
+            <h2>@p.PlanName</h2>
+            <p class="plan-price">@DisplayHelper.FormatMoney(p.Price)</p>
+            <p class="plan-month">
+                Khoảng @DisplayHelper.FormatMoney(card.MonthlyPrice) / tháng
+                @if (card.SavingPercent > 0)
+                {
+                    <span class="plan-save">Tiết kiệm @card.SavingPercent%</span>
+                }
+            </p>
+            @if (!string.IsNullOrEmpty(p.Description))
+            {
+                <p class="plan-desc">@p.Description</p>
+            }
+            @if (Model.Pending != null)
+            {
+                <button type="button" class="btn btn-outline-secondary w-100" disabled>Đang có đăng ký chờ xác nhận</button>
+            }
+            else
+            {
+                <a href="@Url.Action("Register", new { id = p.PlanId })" class="btn @(card.IsBest ? "btn-accent" : "btn-primary") w-100">@(Model.IsPro ? "Gia hạn" : "Đăng ký") @p.Months tháng</a>
+            }
+        </article>
+    }
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-7">
+        <section class="box" aria-labelledby="compare-title">
+            <div class="box-head"><h2 id="compare-title"><i class="bi bi-list-check" aria-hidden="true"></i> So sánh quyền lợi</h2></div>
+            <div class="table-responsive">
+                <table class="table compare-table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Quyền lợi</th>
+                            <th scope="col">Miễn phí</th>
+                            <th scope="col" class="col-pro"><span class="pro-badge">PRO</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in rows)
+                        {
+                            <tr>
+                                <th scope="row">@r[0]</th>
+                                <td>@r[1]</td>
+                                <td class="col-pro">@r[2]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="box" aria-labelledby="faq-title">
+            <div class="box-head"><h2 id="faq-title"><i class="bi bi-question-circle" aria-hidden="true"></i> Câu hỏi thường gặp</h2></div>
+            <div class="box-body">
+                <dl class="faq-list">
+                    <dt>Gói Pro bắt đầu tính từ khi nào?</dt>
+                    <dd>Từ lúc quản trị viên xác nhận đã nhận tiền chuyển khoản. Nếu bạn đang dùng Pro, gói mới được nối tiếp sau ngày hết hạn hiện tại.</dd>
+                    <dt>Hết hạn thì dữ liệu có mất không?</dt>
+                    <dd>Không. Danh sách và công việc vẫn giữ nguyên, tài khoản chỉ quay về mức miễn phí: không tạo thêm danh sách khi đã có từ @ProBenefits.FreeCategoryLimit danh sách trở lên.</dd>
+                    <dt>Đăng ký nhầm gói thì sao?</dt>
+                    <dd>Khi chưa được xác nhận, bạn có thể tự hủy ở trang <a href="@Url.Action("My")">Gói của tôi</a>. Cần giúp thêm, hãy <a href="@Url.Action("Create", "Support")">gửi yêu cầu hỗ trợ</a>.</dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+</div>

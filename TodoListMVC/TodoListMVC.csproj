@@ -115,7 +115,9 @@
     <Compile Include="Controllers\ErrorController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\OrderController.cs" />
+    <Compile Include="Controllers\ServiceController.cs" />
     <Compile Include="Controllers\ShopController.cs" />
+    <Compile Include="Controllers\SupportController.cs" />
     <Compile Include="Controllers\TodoController.cs" />
     <Compile Include="Filters\AdminOnlyAttribute.cs" />
     <Compile Include="Filters\LoginRequiredAttribute.cs" />
@@ -129,6 +131,7 @@
     <Compile Include="Helpers\OrderHelper.cs" />
     <Compile Include="Helpers\PagedList.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
+    <Compile Include="Helpers\ProHelper.cs" />
     <Compile Include="Helpers\QueryExtensions.cs" />
     <Compile Include="Helpers\SessionKeys.cs" />
     <Compile Include="Helpers\ShoppingCart.cs" />
@@ -153,6 +156,7 @@
     <Compile Include="Models\ViewModels\CategoryViewModels.cs" />
     <Compile Include="Models\ViewModels\ErrorViewModel.cs" />
     <Compile Include="Models\ViewModels\PagerModel.cs" />
+    <Compile Include="Models\ViewModels\ServiceViewModels.cs" />
     <Compile Include="Models\ViewModels\ShopViewModels.cs" />
     <Compile Include="Models\ViewModels\TodoViewModels.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -231,6 +235,10 @@
     <Content Include="Views\Order\Checkout.cshtml" />
     <Content Include="Views\Order\Details.cshtml" />
     <Content Include="Views\Order\Index.cshtml" />
+    <Content Include="Views\Service\_BankInfo.cshtml" />
+    <Content Include="Views\Service\Index.cshtml" />
+    <Content Include="Views\Service\My.cshtml" />
+    <Content Include="Views\Service\Register.cshtml" />
     <Content Include="Views\Shared\_Alerts.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
     <Content Include="Views\Shared\_Pager.cshtml" />
@@ -240,6 +248,9 @@
     <Content Include="Views\Shared\_ValidationScriptsPartial.cshtml" />
     <Content Include="Views\Shop\Details.cshtml" />
     <Content Include="Views\Shop\Index.cshtml" />
+    <Content Include="Views\Support\Create.cshtml" />
+    <Content Include="Views\Support\Details.cshtml" />
+    <Content Include="Views\Support\Index.cshtml" />
     <Content Include="Views\Todo\_TodoForm.cshtml" />
     <Content Include="Views\Todo\Calendar.cshtml" />
     <Content Include="Views\Todo\Create.cshtml" />

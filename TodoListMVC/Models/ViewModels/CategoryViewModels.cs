@@ -92,5 +92,9 @@ namespace TodoListMVC.Models.ViewModels
         public int OverdueCount { get; set; }
         public int CartCount { get; set; }
         public bool IsAdmin { get; set; }
+        public bool IsPro { get; set; }
+
+        // Số yêu cầu hỗ trợ đã được trả lời mà người dùng chưa đóng
+        public int AnsweredTickets { get; set; }
     }
 }

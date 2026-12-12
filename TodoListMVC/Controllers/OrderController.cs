@@ -92,7 +92,10 @@ namespace TodoListMVC.Controllers
                 });
                 product.Stock -= item.Quantity;
             }
-            order.TotalAmount = order.OrderDetails.Sum(d => d.UnitPrice * d.Quantity);
+            // Tài khoản Pro được giảm giá, TotalAmount là số tiền phải trả
+            decimal subTotal = order.OrderDetails.Sum(d => d.UnitPrice * d.Quantity);
+            order.DiscountAmount = model.Cart.IsPro ? ProHelper.DiscountOf(subTotal) : 0;
+            order.TotalAmount = subTotal - order.DiscountAmount;
             db.ShopOrders.Add(order);
 
             try

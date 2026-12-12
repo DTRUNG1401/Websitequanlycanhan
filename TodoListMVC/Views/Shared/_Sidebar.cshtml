@@ -80,6 +80,22 @@
             <a class="nav-link @Active("orders")" href="@Url.Action("Index", "Order", new { area = "" })" aria-current="@Current("orders")">
                 <i class="bi bi-receipt" aria-hidden="true"></i><span class="nav-text">Đơn hàng của tôi</span>
             </a>
+
+            <div class="nav-label"><span>Dịch vụ</span></div>
+            <a class="nav-link @Active("service")" href="@Url.Action("Index", "Service", new { area = "" })" aria-current="@Current("service")">
+                <i class="bi bi-gem" aria-hidden="true"></i><span class="nav-text">@(Model.IsPro ? "Gói Pro của tôi" : "Nâng cấp Pro")</span>
+                @if (Model.IsPro)
+                {
+                    <span class="pro-badge">PRO</span>
+                }
+            </a>
+            <a class="nav-link @Active("support")" href="@Url.Action("Index", "Support", new { area = "" })" aria-current="@Current("support")">
+                <i class="bi bi-life-preserver" aria-hidden="true"></i><span class="nav-text">Hỗ trợ</span>
+                @if (Model.AnsweredTickets > 0)
+                {
+                    <span class="nav-count" title="Yêu cầu đã được trả lời">@Model.AnsweredTickets</span>
+                }
+            </a>
         </nav>
         @if (Model.IsAdmin)
         {

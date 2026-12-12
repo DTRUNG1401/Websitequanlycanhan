@@ -2052,6 +2052,393 @@ a.cal-date:hover {
     }
 }
 
+/* ---------- Dịch vụ: gói Pro ---------- */
+.sum-list .sum-discount dt,
+.sum-list .sum-discount dd {
+    color: var(--tl-success);
+}
+
+.sum-hint {
+    margin: -.25rem 0 1rem;
+    color: var(--tl-gray-600);
+    font-size: .8125rem;
+}
+
+.pro-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+    margin-bottom: 1.25rem;
+    padding: .625rem .875rem;
+    border: 1px solid var(--tl-gray-200);
+    border-radius: var(--tl-radius-sm);
+    background: var(--tl-gray-50);
+    color: var(--tl-gray-700);
+    font-size: .875rem;
+}
+
+.pro-note a {
+    font-weight: 600;
+}
+
+.pro-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin-bottom: 1.5rem;
+    padding: .875rem 1.25rem;
+    border: 1px solid var(--tl-gray-200);
+    border-radius: var(--tl-radius);
+    background: #fff;
+}
+
+.pro-status > .bi {
+    color: var(--tl-gray-600);
+    font-size: 1.25rem;
+}
+
+.pro-status p {
+    flex: 1 1 18rem;
+    margin: 0;
+}
+
+.pro-status a {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pro-status.is-pro {
+    border-color: var(--tl-navy-tint-border);
+    background: var(--tl-navy-tint);
+}
+
+.pro-status.is-pending {
+    border-color: var(--tl-warning-border);
+    background: var(--tl-warning-tint);
+}
+
+.pro-status.is-pending > .bi {
+    color: var(--tl-warning);
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.plan-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1.25rem 1.25rem;
+    border: 1px solid var(--tl-gray-200);
+    border-radius: var(--tl-radius);
+    background: #fff;
+}
+
+.plan-card.is-best {
+    border: 2px solid var(--tl-navy);
+}
+
+.plan-flag {
+    position: absolute;
+    top: -.75rem;
+    left: 1.25rem;
+    padding: 0 .625rem;
+    border-radius: 4px;
+    background: var(--tl-navy);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+}
+
+.plan-card h2 {
+    margin: 0 0 .5rem;
+    font-size: 1rem;
+    color: var(--tl-gray-700);
+}
+
+.plan-price {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.plan-month {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+    margin: .25rem 0 .75rem;
+    color: var(--tl-gray-600);
+    font-size: .875rem;
+}
+
+.plan-save {
+    padding: 0 .375rem;
+    border-radius: 4px;
+    background: var(--tl-success-tint);
+    color: var(--tl-success);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+}
+
+.plan-desc {
+    flex: 1;
+    margin-bottom: 1rem;
+    font-size: .9375rem;
+}
+
+.compare-table th,
+.compare-table td {
+    padding: .625rem 1.25rem;
+    font-size: .9375rem;
+}
+
+.compare-table thead th {
+    color: var(--tl-gray-600);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.compare-table tbody th {
+    font-weight: 500;
+}
+
+.compare-table .col-pro {
+    background: var(--tl-navy-tint);
+    font-weight: 600;
+}
+
+.faq-list {
+    margin: 0;
+}
+
+.faq-list dt {
+    font-weight: 600;
+}
+
+.faq-list dd {
+    margin: .25rem 0 1rem;
+    color: var(--tl-gray-700);
+    font-size: .9375rem;
+}
+
+.faq-list dd:last-child {
+    margin-bottom: 0;
+}
+
+.pay-steps {
+    margin-bottom: 1rem;
+    padding-left: 1.25rem;
+}
+
+.pay-steps li + li {
+    margin-top: .25rem;
+}
+
+.bank-info {
+    margin: 0 0 .5rem;
+    padding: .75rem 1rem;
+    border: 1px dashed var(--tl-gray-300);
+    border-radius: var(--tl-radius-sm);
+    background: var(--tl-gray-50);
+}
+
+.bank-info > div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 1rem;
+    padding: .25rem 0;
+}
+
+.bank-info dt {
+    font-weight: 400;
+    color: var(--tl-gray-600);
+}
+
+.bank-info dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.bank-number,
+.bank-note {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.bank-sample {
+    margin-bottom: 1rem;
+    color: var(--tl-gray-500);
+    font-size: .8125rem;
+}
+
+.plan-now.is-pro {
+    border-color: var(--tl-navy-tint-border);
+    background: linear-gradient(180deg, var(--tl-navy-tint) 0, #fff 7rem);
+}
+
+.plan-now-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .25rem;
+    font-size: 1.25rem;
+}
+
+.plan-now-sub {
+    margin-bottom: 1rem;
+    color: var(--tl-gray-600);
+    font-size: .9375rem;
+}
+
+.sub-table th,
+.sub-table td {
+    padding: .625rem 1rem;
+    vertical-align: middle;
+    font-size: .9375rem;
+}
+
+.sub-table thead th {
+    color: var(--tl-gray-600);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+/* ---------- Dịch vụ: hỗ trợ ---------- */
+.ticket-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--tl-gray-200);
+    border-radius: var(--tl-radius);
+    background: #fff;
+}
+
+.ticket-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .875rem 1.25rem;
+    border-top: 1px solid var(--tl-gray-200);
+}
+
+.ticket-row:first-child {
+    border-top: 0;
+}
+
+.ticket-main {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+    min-width: 0;
+}
+
+.ticket-code {
+    color: var(--tl-gray-600);
+    font-size: .8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ticket-prio {
+    display: inline-block;
+    padding: 0 .375rem;
+    border-radius: 4px;
+    background: var(--tl-accent);
+    color: var(--tl-ink);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+}
+
+.ticket-subject {
+    flex-basis: 100%;
+    color: var(--tl-ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ticket-date {
+    color: var(--tl-gray-600);
+    font-size: .8125rem;
+}
+
+.ticket-title {
+    overflow-wrap: anywhere;
+}
+
+.ticket-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 760px;
+}
+
+.msg {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--tl-gray-200);
+    border-radius: var(--tl-radius);
+    background: #fff;
+}
+
+.msg header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin-bottom: .5rem;
+    font-size: .875rem;
+}
+
+.msg header span {
+    color: var(--tl-gray-600);
+}
+
+.msg-admin {
+    margin-left: 2rem;
+    border-color: var(--tl-navy-tint-border);
+    background: var(--tl-navy-tint);
+}
+
+.msg-wait {
+    margin: 0;
+    color: var(--tl-gray-600);
+    font-size: .9375rem;
+}
+
+@media (max-width: 991.98px) {
+    .plan-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 520px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .msg-admin {
+        margin-left: 0;
+    }
+
+    .bank-info > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .ticket-row {
+        padding: .75rem 1rem;
+    }
+}
+
 /* ---------- Điện thoại ---------- */
 @media (max-width: 575.98px) {
     .landing-hero {

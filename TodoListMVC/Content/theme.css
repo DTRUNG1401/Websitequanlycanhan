@@ -520,6 +520,21 @@ summary:focus-visible,
     --bs-offcanvas-border-color: var(--tl-gray-200);
 }
 
+/* ---------- Nhãn PRO (dùng chung) ---------- */
+.pro-badge {
+    display: inline-block;
+    padding: 0 .375rem;
+    border-radius: 4px;
+    background: var(--tl-accent);
+    color: var(--tl-ink);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1.125rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 /* ---------- Nhãn trạng thái (dùng chung) ---------- */
 .status {
     display: inline-block;

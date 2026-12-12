@@ -2,6 +2,8 @@
 @{
     ViewBag.Title = "Danh sách của tôi";
     ViewBag.ActiveNav = "categories";
+    bool isPro = ViewBag.IsPro is bool && (bool)ViewBag.IsPro;
+    bool full = !isPro && Model.Count >= ProBenefits.FreeCategoryLimit;
 }
 
 <div class="app-head">
@@ -13,6 +15,22 @@
         <a href="@Url.Action("Create")" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg" aria-hidden="true"></i> Danh sách mới</a>
     </div>
 </div>
+
+@if (!isPro)
+{
+    <p class="pro-note">
+        <span class="pro-badge">PRO</span>
+        @if (full)
+        {
+            @:Bạn đã tạo đủ @ProBenefits.FreeCategoryLimit danh sách của tài khoản miễn phí.
+        }
+        else
+        {
+            @:Tài khoản miễn phí tạo được tối đa @ProBenefits.FreeCategoryLimit danh sách (đã tạo @Model.Count).
+        }
+        <a href="@Url.Action("Index", "Service")">Nâng cấp Pro để tạo không giới hạn</a>
+    </p>
+}
 
 <div class="row g-3">
     @foreach (var c in Model)
@@ -39,10 +57,13 @@
             </article>
         </div>
     }
-    <div class="col-sm-6 col-xl-4">
-        <a class="cat-card-new" href="@Url.Action("Create")">
-            <i class="bi bi-plus-circle" aria-hidden="true"></i>
-            Tạo danh sách mới
-        </a>
-    </div>
+    @if (!full)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <a class="cat-card-new" href="@Url.Action("Create")">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                Tạo danh sách mới
+            </a>
+        </div>
+    }
 </div>

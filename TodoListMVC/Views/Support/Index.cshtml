@@ -1,0 +1,76 @@
+﻿@model TodoListMVC.Models.ViewModels.TicketListViewModel
+@{
+    ViewBag.Title = "Hỗ trợ";
+    ViewBag.ActiveNav = "support";
+    Func<string, int, string> listUrl = (st, p) => Url.Action("Index", new { status = st, page = p > 1 ? (int?)p : null });
+}
+
+<div class="app-head">
+    <div>
+        <h1>Hỗ trợ</h1>
+        <p class="app-head-sub">Gửi câu hỏi, quản trị viên sẽ trả lời ngay tại đây</p>
+    </div>
+    <div class="app-head-actions">
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg" aria-hidden="true"></i> Gửi yêu cầu mới</a>
+    </div>
+</div>
+
+@if (Model.IsPro)
+{
+    <p class="pro-note"><span class="pro-badge">PRO</span> Yêu cầu bạn gửi được đánh dấu ưu tiên và được trả lời trước.</p>
+}
+else
+{
+    <p class="pro-note"><span class="pro-badge">PRO</span> Thành viên Pro được trả lời trước. <a href="@Url.Action("Index", "Service")">Xem gói Pro</a></p>
+}
+
+<nav aria-label="Lọc theo trạng thái">
+    <ul class="view-tabs">
+        <li>
+            <a href="@listUrl(null, 1)" class="@(Model.Status == null ? "active" : "")" aria-current="@(Model.Status == null ? "page" : null)">
+                Tất cả <span class="count">@Model.CountOf(null)</span>
+            </a>
+        </li>
+        @foreach (var st in TicketStatus.All)
+        {
+            bool on = Model.Status == st;
+            <li>
+                <a href="@listUrl(st, 1)" class="@(on ? "active" : "")" aria-current="@(on ? "page" : null)">
+                    @st <span class="count">@Model.CountOf(st)</span>
+                </a>
+            </li>
+        }
+    </ul>
+</nav>
+
+@if (Model.Tickets.Count == 0)
+{
+    <div class="empty-state">
+        <i class="bi bi-life-preserver" aria-hidden="true"></i>
+        <h2>Chưa có yêu cầu nào</h2>
+        <p>Khi cần giúp đỡ về tài khoản, công việc hay đơn hàng, hãy gửi yêu cầu cho quản trị viên.</p>
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">Gửi yêu cầu</a>
+    </div>
+}
+else
+{
+    <ul class="ticket-list">
+        @foreach (var t in Model.Tickets)
+        {
+            <li class="ticket-row">
+                <div class="ticket-main">
+                    <span class="ticket-code">@DisplayHelper.TicketCode(t.TicketId)</span>
+                    <span class="status @DisplayHelper.TicketStatusCss(t.Status)">@t.Status</span>
+                    @if (t.IsPriority)
+                    {
+                        <span class="ticket-prio">Ưu tiên</span>
+                    }
+                    <a href="@Url.Action("Details", new { id = t.TicketId })" class="ticket-subject">@t.Subject</a>
+                    <span class="ticket-date">Gửi lúc @DisplayHelper.FormatDateTime(t.CreatedDate)@(t.ReplyDate.HasValue ? " · Trả lời " + DisplayHelper.TimeAgo(t.ReplyDate.Value) : "")</span>
+                </div>
+                <a href="@Url.Action("Details", new { id = t.TicketId })" class="btn btn-outline-secondary btn-sm">Xem</a>
+            </li>
+        }
+    </ul>
+    @Html.Partial("_Pager", new PagerModel(Model.Tickets.PageNumber, Model.Tickets.PageCount, p => listUrl(Model.Status, p)))
+}

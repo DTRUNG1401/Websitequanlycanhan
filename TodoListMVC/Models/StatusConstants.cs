@@ -70,6 +70,14 @@
         public static readonly string[] All = { Waiting, Answered, Closed };
     }
 
+    // Tài khoản nhận tiền đăng ký gói Pro (thông tin mẫu dùng cho đồ án)
+    public static class BankInfo
+    {
+        public const string BankName = "Ngân hàng TMCP Mẫu";
+        public const string AccountNumber = "0123 4567 8999";
+        public const string AccountName = "TODOLIST DEMO";
+    }
+
     // Quyền lợi của tài khoản Pro
     public static class ProBenefits
     {

@@ -47,6 +47,11 @@ namespace TodoListMVC.Controllers
             }
         }
 
+        protected bool CurrentIsPro
+        {
+            get { return ProHelper.IsPro(db, CurrentAccountId); }
+        }
+
         // Lấy giỏ hàng trong Session, đối chiếu với database rồi tạo dữ liệu hiển thị
         protected CartViewModel LoadCart()
         {
@@ -54,6 +59,7 @@ namespace TodoListMVC.Controllers
             var ids = cart.Items.Select(i => i.ProductId).ToList();
             var products = db.Products.Where(p => ids.Contains(p.ProductId)).ToList();
             var notices = cart.Refresh(products);
+            bool isPro = cart.Items.Count > 0 && CurrentIsPro;
 
             return new CartViewModel
             {
@@ -64,7 +70,9 @@ namespace TodoListMVC.Controllers
                     MaxQuantity = Math.Min(products.First(p => p.ProductId == i.ProductId).Stock, ShoppingCart.MaxQuantity)
                 }).ToList(),
                 TotalQuantity = cart.TotalQuantity,
-                TotalAmount = cart.TotalAmount
+                TotalAmount = cart.TotalAmount,
+                IsPro = isPro,
+                Discount = isPro ? ProHelper.DiscountOf(cart.TotalAmount) : 0
             };
         }
 

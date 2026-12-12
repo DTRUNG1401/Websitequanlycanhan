@@ -102,8 +102,12 @@
                     </ul>
                     <dl class="sum-list">
                         <div><dt>Tạm tính</dt><dd>@DisplayHelper.FormatMoney(cart.TotalAmount)</dd></div>
+                        @if (cart.IsPro)
+                        {
+                            <div class="sum-discount"><dt>Giảm giá Pro (@ProBenefits.ShopDiscountPercent%)</dt><dd>−@DisplayHelper.FormatMoney(cart.Discount)</dd></div>
+                        }
                         <div><dt>Phí giao hàng</dt><dd>Miễn phí</dd></div>
-                        <div class="sum-total"><dt>Tổng cộng</dt><dd>@DisplayHelper.FormatMoney(cart.TotalAmount)</dd></div>
+                        <div class="sum-total"><dt>Tổng cộng</dt><dd>@DisplayHelper.FormatMoney(cart.PayAmount)</dd></div>
                     </dl>
                     <button type="submit" class="btn btn-accent w-100">Xác nhận đặt hàng</button>
                 </div>

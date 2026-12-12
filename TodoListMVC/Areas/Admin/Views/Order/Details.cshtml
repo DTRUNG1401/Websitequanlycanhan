@@ -39,6 +39,17 @@
                                 <td class="num text-nowrap">@DisplayHelper.FormatMoney(d.LineTotal)</td>
                             </tr>
                         }
+                        @if (Model.DiscountAmount > 0)
+                        {
+                            <tr>
+                                <th scope="row" colspan="3" class="text-end fw-normal">Tiền hàng</th>
+                                <td class="num text-nowrap">@DisplayHelper.FormatMoney(Model.SubTotal)</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" colspan="3" class="text-end fw-normal">Giảm giá Pro</th>
+                                <td class="num text-nowrap">−@DisplayHelper.FormatMoney(Model.DiscountAmount)</td>
+                            </tr>
+                        }
                         <tr>
                             <th scope="row" colspan="3" class="text-end">Tổng cộng</th>
                             <td class="num text-nowrap fw-bold">@DisplayHelper.FormatMoney(Model.TotalAmount)</td>

@@ -13,12 +13,18 @@ namespace TodoListMVC.Controllers
         // GET: /Category - Các danh sách của tôi kèm tiến độ
         public ActionResult Index()
         {
+            ViewBag.IsPro = CurrentIsPro;
             return View(db.GetCategorySummaries(CurrentAccountId));
         }
 
         // GET: /Category/Create
         public ActionResult Create()
         {
+            if (ReachedFreeLimit())
+            {
+                return LimitReached();
+            }
+
             // Gợi ý màu chưa dùng
             var used = MyCategories.Select(c => c.Color).ToList();
             string color = CategoryColors.All.Select(c => c[0]).FirstOrDefault(c => !used.Contains(c)) ?? CategoryColors.Default;
@@ -31,6 +37,10 @@ namespace TodoListMVC.Controllers
         public ActionResult Create(CategoryFormViewModel model)
         {
             model.CategoryId = 0;
+            if (ReachedFreeLimit())
+            {
+                return LimitReached();
+            }
             ValidateForm(model);
             if (!ModelState.IsValid)
             {
@@ -171,6 +181,9 @@ namespace TodoListMVC.Controllers
                     model.Categories = db.GetCategorySummaries(CurrentAccountId);
                     model.TodayCount = MyTodos.Count(t => t.Status != TodoStatus.Done && t.DueDate >= today && t.DueDate < tomorrow);
                     model.OverdueCount = MyTodos.Count(t => t.Status != TodoStatus.Done && t.DueDate < now);
+                    model.IsPro = CurrentIsPro;
+                    int accountId = CurrentAccountId;
+                    model.AnsweredTickets = db.SupportTickets.Count(t => t.AccountId == accountId && t.Status == TicketStatus.Answered);
                 }
             }
             catch (Exception ex)
@@ -181,6 +194,19 @@ namespace TodoListMVC.Controllers
             model.CartCount = ShoppingCart.CountIn(Session);
             model.IsAdmin = Session[SessionKeys.IsAdmin] is bool && (bool)Session[SessionKeys.IsAdmin];
             return PartialView("_Sidebar", model);
+        }
+
+        // Tài khoản miễn phí chỉ tạo được tối đa 5 danh sách
+        private bool ReachedFreeLimit()
+        {
+            return MyCategories.Count() >= ProBenefits.FreeCategoryLimit && !CurrentIsPro;
+        }
+
+        private ActionResult LimitReached()
+        {
+            SetError("Tài khoản miễn phí tạo được tối đa " + ProBenefits.FreeCategoryLimit
+                + " danh sách. Hãy gộp bớt danh sách hoặc nâng cấp gói Pro để tạo không giới hạn.");
+            return RedirectToAction("Index");
         }
 
         private CategoryDeleteViewModel BuildDeleteModel(Category category, int? moveTo)

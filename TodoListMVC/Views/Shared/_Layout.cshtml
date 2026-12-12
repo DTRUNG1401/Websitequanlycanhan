@@ -55,6 +55,7 @@
                 <button class="user-menu-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="avatar" aria-hidden="true">@initial</span>
                     <span class="user-name">@fullName</span>
+                    @Html.Action("Badge", "Service", new { area = "" })
                     <i class="bi bi-chevron-down small" aria-hidden="true"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -65,6 +66,8 @@
                     <li><hr class="dropdown-divider" /></li>
                     <li><a class="dropdown-item" href="@Url.Action("Profile", "Account", new { area = "" })">Thông tin cá nhân</a></li>
                     <li><a class="dropdown-item" href="@Url.Action("ChangePassword", "Account", new { area = "" })">Đổi mật khẩu</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("My", "Service", new { area = "" })">Gói của tôi</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Index", "Support", new { area = "" })">Hỗ trợ</a></li>
                     @if (isAdmin)
                     {
                         <li><a class="dropdown-item" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">Trang quản trị</a></li>

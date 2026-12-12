@@ -89,6 +89,17 @@ else
                         }
                     </tbody>
                     <tfoot>
+                        @if (Model.DiscountAmount > 0)
+                        {
+                            <tr>
+                                <th scope="row" colspan="3" class="text-end fw-normal">Tiền hàng</th>
+                                <td class="text-end">@DisplayHelper.FormatMoney(Model.SubTotal)</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" colspan="3" class="text-end fw-normal">Giảm giá Pro</th>
+                                <td class="text-end text-success">−@DisplayHelper.FormatMoney(Model.DiscountAmount)</td>
+                            </tr>
+                        }
                         <tr>
                             <th scope="row" colspan="3" class="text-end">Tổng cộng</th>
                             <td class="text-end fw-bold">@DisplayHelper.FormatMoney(Model.TotalAmount)</td>

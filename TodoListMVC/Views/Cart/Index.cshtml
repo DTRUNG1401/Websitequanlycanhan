@@ -83,9 +83,17 @@ else
                 <div class="box-body">
                     <dl class="sum-list">
                         <div><dt>Tạm tính (@Model.TotalQuantity sản phẩm)</dt><dd>@DisplayHelper.FormatMoney(Model.TotalAmount)</dd></div>
+                        @if (Model.IsPro)
+                        {
+                            <div class="sum-discount"><dt>Giảm giá Pro (@ProBenefits.ShopDiscountPercent%)</dt><dd>−@DisplayHelper.FormatMoney(Model.Discount)</dd></div>
+                        }
                         <div><dt>Phí giao hàng</dt><dd>Miễn phí</dd></div>
-                        <div class="sum-total"><dt>Tổng cộng</dt><dd>@DisplayHelper.FormatMoney(Model.TotalAmount)</dd></div>
+                        <div class="sum-total"><dt>Tổng cộng</dt><dd>@DisplayHelper.FormatMoney(Model.PayAmount)</dd></div>
                     </dl>
+                    @if (!Model.IsPro)
+                    {
+                        <p class="sum-hint"><span class="pro-badge">PRO</span> Tài khoản Pro được giảm @ProBenefits.ShopDiscountPercent% mỗi đơn hàng. <a href="@Url.Action("Index", "Service")">Xem gói Pro</a></p>
+                    }
                     <a href="@Url.Action("Checkout", "Order")" class="btn btn-accent w-100">Đặt hàng</a>
                 </div>
             </aside>

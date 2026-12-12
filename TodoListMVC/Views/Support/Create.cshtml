@@ -1,0 +1,55 @@
+﻿@model TodoListMVC.Models.ViewModels.TicketFormViewModel
+@{
+    ViewBag.Title = "Gửi yêu cầu hỗ trợ";
+    ViewBag.ActiveNav = "support";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index")">Hỗ trợ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Gửi yêu cầu</li>
+    </ol>
+</nav>
+
+<div class="app-head">
+    <h1>Gửi yêu cầu hỗ trợ</h1>
+</div>
+
+<div class="box" style="max-width: 720px;">
+    <div class="box-body">
+        @using (Html.BeginForm("Create", "Support", FormMethod.Post, new { novalidate = "novalidate" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "")
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Subject, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.TextBoxFor(m => m.Subject, new { @class = "form-control", maxlength = "200", placeholder = "VD: Không xuất được file Excel", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.Subject)
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Content, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.TextAreaFor(m => m.Content, new { @class = "form-control", rows = 6, maxlength = "2000", placeholder = "Mô tả vấn đề bạn gặp: đang làm gì, ở trang nào, thông báo hiện ra là gì..." })
+                @Html.ValidationMessageFor(m => m.Content)
+            </div>
+            <p class="form-text">
+                @if (Model.IsPro)
+                {
+                    <span class="pro-badge">PRO</span> @:Yêu cầu sẽ được đánh dấu ưu tiên.
+                }
+                else
+                {
+                    @:Yêu cầu được trả lời theo thứ tự gửi. Thành viên Pro được trả lời trước.
+                }
+            </p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

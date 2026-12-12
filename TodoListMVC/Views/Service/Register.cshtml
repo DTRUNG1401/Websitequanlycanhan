@@ -1,0 +1,70 @@
+﻿@model TodoListMVC.Models.ViewModels.ServiceRegisterViewModel
+@{
+    var plan = Model.Plan;
+    ViewBag.Title = "Đăng ký " + plan.PlanName;
+    ViewBag.ActiveNav = "service";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index")">Gói Pro</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Đăng ký</li>
+    </ol>
+</nav>
+
+<div class="app-head">
+    <div>
+        <h1>Đăng ký @plan.PlanName</h1>
+        <p class="app-head-sub">Chuyển khoản rồi gửi đăng ký, quản trị viên sẽ xác nhận cho bạn</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="box" aria-labelledby="pay-title">
+            <div class="box-head"><h2 id="pay-title"><i class="bi bi-bank" aria-hidden="true"></i> Thanh toán bằng chuyển khoản</h2></div>
+            <div class="box-body">
+                <ol class="pay-steps">
+                    <li>Chuyển khoản đúng số tiền và nội dung bên dưới.</li>
+                    <li>Bấm <strong>Gửi đăng ký</strong> để báo cho quản trị viên.</li>
+                    <li>Quản trị viên kiểm tra tiền đã về và xác nhận, gói Pro bắt đầu tính ngày từ lúc đó.</li>
+                </ol>
+                @Html.Partial("_BankInfo", new TodoListMVC.Models.ViewModels.BankInfoModel { Amount = plan.Price, TransferNote = Model.TransferNote })
+
+                @using (Html.BeginForm("Register", "Service", new { id = plan.PlanId }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-accent">Gửi đăng ký</button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Chọn gói khác</a>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <aside class="box" aria-labelledby="sum-title">
+            <div class="box-head"><h2 id="sum-title"><i class="bi bi-gem" aria-hidden="true"></i> Gói đã chọn</h2></div>
+            <div class="box-body">
+                <dl class="detail-list detail-list-sm mb-0">
+                    <div><dt>Gói</dt><dd>@plan.PlanName</dd></div>
+                    <div><dt>Thời hạn</dt><dd>@plan.Months tháng</dd></div>
+                    <div><dt>Số tiền</dt><dd class="fw-bold">@DisplayHelper.FormatMoney(plan.Price)</dd></div>
+                    <div>
+                        <dt>Bắt đầu</dt>
+                        <dd>
+                            @if (Model.ProUntil.HasValue)
+                            {
+                                @:Nối tiếp sau ngày @DisplayHelper.FormatDate(Model.ProUntil.Value)
+                            }
+                            else
+                            {
+                                @:Ngay khi được xác nhận
+                            }
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </aside>
+    </div>
+</div>

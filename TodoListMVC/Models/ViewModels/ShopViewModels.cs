@@ -66,7 +66,18 @@ namespace TodoListMVC.Models.ViewModels
         public List<CartLineViewModel> Lines { get; set; }
         public List<string> Notices { get; set; }
         public int TotalQuantity { get; set; }
+
+        // Tiền hàng trước khi giảm
         public decimal TotalAmount { get; set; }
+
+        // Tài khoản Pro được giảm giá
+        public bool IsPro { get; set; }
+        public decimal Discount { get; set; }
+
+        public decimal PayAmount
+        {
+            get { return TotalAmount - Discount; }
+        }
 
         public bool IsEmpty
         {
