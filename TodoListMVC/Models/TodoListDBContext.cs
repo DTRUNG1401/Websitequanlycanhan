@@ -20,6 +20,7 @@ namespace TodoListMVC.Models
         public virtual DbSet<Category> Categories { get; set; }
         public virtual DbSet<TodoItem> TodoItems { get; set; }
         public virtual DbSet<SubTask> SubTasks { get; set; }
+        public virtual DbSet<CategoryShare> CategoryShares { get; set; }
         public virtual DbSet<ServicePlan> ServicePlans { get; set; }
         public virtual DbSet<Subscription> Subscriptions { get; set; }
         public virtual DbSet<SupportTicket> SupportTickets { get; set; }
@@ -45,6 +46,21 @@ namespace TodoListMVC.Models
                 .WithRequired(s => s.TodoItem)
                 .HasForeignKey(s => s.TodoId)
                 .WillCascadeOnDelete(true);
+
+            // Chia sẻ danh sách: xóa danh sách thì xóa luôn các lượt chia sẻ.
+            // Phía tài khoản không xóa dây chuyền (SQL Server không cho hai đường xóa cùng tới một bảng),
+            // nên trước khi xóa tài khoản phải xóa các lượt chia sẻ của tài khoản đó.
+            modelBuilder.Entity<Category>()
+                .HasMany(c => c.Shares)
+                .WithRequired(s => s.Category)
+                .HasForeignKey(s => s.CategoryId)
+                .WillCascadeOnDelete(true);
+
+            modelBuilder.Entity<Account>()
+                .HasMany(a => a.CategoryShares)
+                .WithRequired(s => s.Account)
+                .HasForeignKey(s => s.AccountId)
+                .WillCascadeOnDelete(false);
 
             // Khớp kiểu varchar (không Unicode) với script SQL
             modelBuilder.Entity<Account>().Property(a => a.Password).IsUnicode(false);

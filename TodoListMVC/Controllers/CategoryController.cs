@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
 using TodoListMVC.Helpers;
@@ -14,6 +15,7 @@ namespace TodoListMVC.Controllers
         public ActionResult Index()
         {
             ViewBag.IsPro = CurrentIsPro;
+            ViewBag.Shared = db.GetSharedSummaries(CurrentAccountId);
             return View(db.GetCategorySummaries(CurrentAccountId));
         }
 
@@ -169,16 +171,135 @@ namespace TodoListMVC.Controllers
             return RedirectToAction("Index");
         }
 
+        // GET: /Category/Share/5 - Chủ danh sách xem và mời người dùng chung
+        public ActionResult Share(int id)
+        {
+            Category category = MyCategories.FirstOrDefault(c => c.CategoryId == id);
+            if (category == null)
+            {
+                return HttpNotFound();
+            }
+            return View(BuildShareModel(category, null));
+        }
+
+        // POST: /Category/Share/5 - Mời theo tên đăng nhập hoặc email
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Share(int id, string invite)
+        {
+            Category category = MyCategories.FirstOrDefault(c => c.CategoryId == id);
+            if (category == null)
+            {
+                return HttpNotFound();
+            }
+
+            var model = BuildShareModel(category, invite);
+            if (!model.CanShare)
+            {
+                SetError("Chia sẻ danh sách là quyền lợi của gói Pro.");
+                return RedirectToAction("Share", new { id });
+            }
+            if (string.IsNullOrWhiteSpace(invite))
+            {
+                ModelState.AddModelError("Invite", "Vui lòng nhập tên đăng nhập hoặc email.");
+            }
+            else if (invite.Trim().Length > 100)
+            {
+                ModelState.AddModelError("Invite", "Tối đa 100 ký tự.");
+            }
+            else if (model.IsFull)
+            {
+                ModelState.AddModelError("Invite", "Mỗi danh sách chia sẻ được cho tối đa " + ShareHelper.MaxMembers + " người.");
+            }
+
+            Account friend = null;
+            if (ModelState.IsValid)
+            {
+                string key = invite.Trim();
+                friend = db.Accounts.FirstOrDefault(a => a.Username == key || a.Email == key);
+                if (friend == null)
+                {
+                    ModelState.AddModelError("Invite", "Không tìm thấy tài khoản \"" + key + "\".");
+                }
+                else if (friend.AccountId == CurrentAccountId)
+                {
+                    ModelState.AddModelError("Invite", "Đây là tài khoản của bạn.");
+                }
+                else if (friend.IsLocked)
+                {
+                    ModelState.AddModelError("Invite", "Tài khoản này đang bị khóa.");
+                }
+                else if (model.Members.Any(m => m.Username == friend.Username))
+                {
+                    ModelState.AddModelError("Invite", "Bạn đã chia sẻ danh sách này với " + friend.FullName + ".");
+                }
+            }
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            db.CategoryShares.Add(new CategoryShare { CategoryId = id, AccountId = friend.AccountId, SharedDate = DateTime.Now });
+            db.SaveChanges();
+
+            SetSuccess("Đã chia sẻ \"" + category.CategoryName + "\" với " + friend.FullName + ".");
+            return RedirectToAction("Share", new { id });
+        }
+
+        // POST: /Category/Unshare/3 - Chủ danh sách bỏ chia sẻ với một người
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Unshare(int id)
+        {
+            int accountId = CurrentAccountId;
+            CategoryShare share = db.CategoryShares.Include(s => s.Account)
+                .FirstOrDefault(s => s.CategoryShareId == id && s.Category.AccountId == accountId);
+            if (share == null)
+            {
+                return HttpNotFound();
+            }
+
+            int categoryId = share.CategoryId;
+            string name = share.Account.FullName;
+            db.CategoryShares.Remove(share);
+            db.SaveChanges();
+
+            SetSuccess("Đã bỏ chia sẻ với " + name + ".");
+            return RedirectToAction("Share", new { id = categoryId });
+        }
+
+        // POST: /Category/Leave/9 - Người được chia sẻ tự rời danh sách
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Leave(int id)
+        {
+            int accountId = CurrentAccountId;
+            CategoryShare share = db.CategoryShares.Include(s => s.Category)
+                .FirstOrDefault(s => s.CategoryId == id && s.AccountId == accountId);
+            if (share == null)
+            {
+                return HttpNotFound();
+            }
+
+            string name = share.Category.CategoryName;
+            db.CategoryShares.Remove(share);
+            db.SaveChanges();
+
+            SetSuccess("Bạn đã rời danh sách \"" + name + "\".");
+            return RedirectToAction("Index", "Todo");
+        }
+
         [ChildActionOnly]
         public ActionResult Sidebar(string active)
         {
-            var model = new SidebarViewModel { Active = active, Categories = new List<CategorySummary>() };
+            var model = new SidebarViewModel { Active = active, Categories = new List<CategorySummary>(), SharedCategories = new List<CategorySummary>() };
             try
             {
                 if (CurrentAccountId > 0)
                 {
                     DateTime now = DateTime.Now, today = now.Date, tomorrow = today.AddDays(1);
                     model.Categories = db.GetCategorySummaries(CurrentAccountId);
+                    model.SharedCategories = db.GetSharedSummaries(CurrentAccountId);
                     model.TodayCount = MyTodos.Count(t => t.Status != TodoStatus.Done && t.DueDate >= today && t.DueDate < tomorrow);
                     model.OverdueCount = MyTodos.Count(t => t.Status != TodoStatus.Done && t.DueDate < now);
                     model.IsPro = CurrentIsPro;
@@ -217,8 +338,31 @@ namespace TodoListMVC.Controllers
                 Category = category,
                 TodoCount = db.TodoItems.Count(t => t.CategoryId == id),
                 CategoryCount = others.Count + 1,
+                MemberCount = db.CategoryShares.Count(s => s.CategoryId == id),
                 MoveToCategoryId = moveTo,
                 OtherCategories = new SelectList(others, "CategoryId", "CategoryName", moveTo)
+            };
+        }
+
+        private ShareViewModel BuildShareModel(Category category, string invite)
+        {
+            int id = category.CategoryId;
+            return new ShareViewModel
+            {
+                Category = category,
+                Invite = invite,
+                CanShare = CurrentIsPro,
+                Members = db.CategoryShares
+                    .Where(s => s.CategoryId == id)
+                    .OrderBy(s => s.SharedDate)
+                    .Select(s => new ShareMember
+                    {
+                        CategoryShareId = s.CategoryShareId,
+                        Username = s.Account.Username,
+                        FullName = s.Account.FullName,
+                        SharedDate = s.SharedDate
+                    })
+                    .ToList()
             };
         }
 

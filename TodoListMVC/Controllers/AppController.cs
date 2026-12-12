@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Web.Mvc;
 using TodoListMVC.Helpers;
 using TodoListMVC.Models;
@@ -34,6 +35,23 @@ namespace TodoListMVC.Controllers
                 int accountId = CurrentAccountId;
                 return db.TodoItems.Where(t => t.Category.AccountId == accountId);
             }
+        }
+
+        // Danh sách của tôi + danh sách người khác chia sẻ cho tôi (chủ còn dùng Pro)
+        protected IQueryable<Category> AccessibleCategories
+        {
+            get { return db.Categories.AccessibleBy(CurrentAccountId, DateTime.Now); }
+        }
+
+        protected IQueryable<Category> SharedWithMe
+        {
+            get { return db.Categories.SharedWith(CurrentAccountId, DateTime.Now); }
+        }
+
+        // Công việc tôi xem và sửa được, gồm cả công việc trong danh sách được chia sẻ
+        protected IQueryable<TodoItem> AccessibleTodos
+        {
+            get { return db.TodoItems.AccessibleBy(CurrentAccountId, DateTime.Now); }
         }
 
         protected bool CurrentIsPro

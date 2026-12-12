@@ -4,6 +4,7 @@
     ViewBag.ActiveNav = "categories";
     bool isPro = ViewBag.IsPro is bool && (bool)ViewBag.IsPro;
     bool full = !isPro && Model.Count >= ProBenefits.FreeCategoryLimit;
+    var shared = ViewBag.Shared as List<TodoListMVC.Models.ViewModels.CategorySummary> ?? new List<TodoListMVC.Models.ViewModels.CategorySummary>();
 }
 
 <div class="app-head">
@@ -44,6 +45,10 @@
                     {
                         <span class="text-danger fw-semibold">· @c.Overdue quá hạn</span>
                     }
+                    @if (c.MemberCount > 0)
+                    {
+                        <span class="d-block"><i class="bi bi-people" aria-hidden="true"></i> Dùng chung với @c.MemberCount người</span>
+                    }
                 </p>
                 <div class="progress-label"><span>Hoàn thành</span><strong>@c.Percent%</strong></div>
                 <div class="progress-line" role="progressbar" aria-label="Tiến độ @c.CategoryName" aria-valuenow="@c.Percent" aria-valuemin="0" aria-valuemax="100">
@@ -51,6 +56,7 @@
                 </div>
                 <div class="cat-card-actions">
                     <a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })" class="btn btn-outline-primary btn-sm">Mở</a>
+                    <a href="@Url.Action("Share", new { id = c.CategoryId })" class="btn btn-outline-secondary btn-sm">Chia sẻ</a>
                     <a href="@Url.Action("Edit", new { id = c.CategoryId })" class="btn btn-outline-secondary btn-sm">Sửa</a>
                     <a href="@Url.Action("Delete", new { id = c.CategoryId })" class="btn btn-outline-danger btn-sm">Xóa</a>
                 </div>
@@ -67,3 +73,34 @@
         </div>
     }
 </div>
+
+@if (shared.Count > 0)
+{
+    <h2 class="h5 mt-4 mb-3">Được chia sẻ với tôi</h2>
+    <div class="row g-3">
+        @foreach (var c in shared)
+        {
+            <div class="col-sm-6 col-xl-4">
+                <article class="cat-card" style="--cat-color: @c.Color">
+                    <h2><a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })">@c.CategoryName</a></h2>
+                    <p class="cat-card-meta">
+                        @c.Total công việc · @c.Open chưa xong
+                        <span class="d-block"><i class="bi bi-people" aria-hidden="true"></i> Của @c.OwnerName</span>
+                    </p>
+                    <div class="progress-label"><span>Hoàn thành</span><strong>@c.Percent%</strong></div>
+                    <div class="progress-line" role="progressbar" aria-label="Tiến độ @c.CategoryName" aria-valuenow="@c.Percent" aria-valuemin="0" aria-valuemax="100">
+                        <span style="width: @c.Percent%"></span>
+                    </div>
+                    <div class="cat-card-actions">
+                        <a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })" class="btn btn-outline-primary btn-sm">Mở</a>
+                        @using (Html.BeginForm("Leave", "Category", new { id = c.CategoryId }, FormMethod.Post, new { data_confirm = "Rời danh sách \"" + c.CategoryName + "\"?" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Rời danh sách</button>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

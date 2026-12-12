@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Web.Mvc;
 using TodoListMVC.Helpers;
@@ -13,6 +14,17 @@ namespace TodoListMVC.Models.ViewModels
         public int Total { get; set; }
         public int Done { get; set; }
         public int Overdue { get; set; }
+
+        // Số người đang được chia sẻ (danh sách của mình)
+        public int MemberCount { get; set; }
+
+        // Tên chủ danh sách; khác null khi danh sách do người khác chia sẻ cho mình
+        public string OwnerName { get; set; }
+
+        public bool IsShared
+        {
+            get { return OwnerName != null; }
+        }
 
         public int Open
         {
@@ -49,6 +61,7 @@ namespace TodoListMVC.Models.ViewModels
         public Category Category { get; set; }
         public int TodoCount { get; set; }
         public int CategoryCount { get; set; }
+        public int MemberCount { get; set; }
         public IEnumerable<SelectListItem> OtherCategories { get; set; }
 
         public string Option { get; set; }
@@ -59,6 +72,34 @@ namespace TodoListMVC.Models.ViewModels
         {
             get { return CategoryCount > 1; }
         }
+    }
+
+    // Trang chia sẻ danh sách của chủ danh sách
+    public class ShareViewModel
+    {
+        public Category Category { get; set; }
+        public List<ShareMember> Members { get; set; }
+
+        // Chủ danh sách đang dùng Pro thì mới mời thêm người được
+        public bool CanShare { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập hoặc email")]
+        [StringLength(100, ErrorMessage = "Tối đa 100 ký tự")]
+        [Display(Name = "Tên đăng nhập hoặc email")]
+        public string Invite { get; set; }
+
+        public bool IsFull
+        {
+            get { return Members != null && Members.Count >= ShareHelper.MaxMembers; }
+        }
+    }
+
+    public class ShareMember
+    {
+        public int CategoryShareId { get; set; }
+        public string Username { get; set; }
+        public string FullName { get; set; }
+        public DateTime SharedDate { get; set; }
     }
 
     public class DashboardViewModel
@@ -88,6 +129,9 @@ namespace TodoListMVC.Models.ViewModels
     {
         public string Active { get; set; }
         public List<CategorySummary> Categories { get; set; }
+
+        // Danh sách người khác chia sẻ cho mình
+        public List<CategorySummary> SharedCategories { get; set; }
         public int TodayCount { get; set; }
         public int OverdueCount { get; set; }
         public bool IsAdmin { get; set; }

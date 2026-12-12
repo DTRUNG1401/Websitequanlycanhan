@@ -13,6 +13,7 @@ namespace TodoListMVC.Models
             Categories = new HashSet<Category>();
             Subscriptions = new HashSet<Subscription>();
             SupportTickets = new HashSet<SupportTicket>();
+            CategoryShares = new HashSet<CategoryShare>();
         }
 
         [Key]
@@ -60,5 +61,8 @@ namespace TodoListMVC.Models
 
         // Các yêu cầu hỗ trợ đã gửi
         public virtual ICollection<SupportTicket> SupportTickets { get; set; }
+
+        // Các danh sách người khác chia sẻ cho tài khoản này
+        public virtual ICollection<CategoryShare> CategoryShares { get; set; }
     }
 }

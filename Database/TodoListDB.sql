@@ -95,6 +95,28 @@ GO
 CREATE NONCLUSTERED INDEX IX_SubTask_TodoId ON dbo.SubTask (TodoId);
 GO
 
+-- Chia sẻ danh sách (gói Pro): chủ danh sách mời tài khoản khác dùng chung
+CREATE TABLE dbo.CategoryShare
+(
+    CategoryShareId INT       IDENTITY(1,1) NOT NULL,
+    CategoryId      INT       NOT NULL,
+    AccountId       INT       NOT NULL,
+    SharedDate      DATETIME  NOT NULL CONSTRAINT DF_CategoryShare_SharedDate DEFAULT (GETDATE()),
+
+    CONSTRAINT PK_CategoryShare PRIMARY KEY (CategoryShareId),
+    CONSTRAINT FK_CategoryShare_Category FOREIGN KEY (CategoryId)
+        REFERENCES dbo.Category (CategoryId) ON DELETE CASCADE,
+    -- Không xóa dây chuyền theo tài khoản: SQL Server không cho hai đường xóa cùng tới một bảng.
+    -- Ứng dụng xóa các lượt chia sẻ của tài khoản trước khi xóa tài khoản đó.
+    CONSTRAINT FK_CategoryShare_Account FOREIGN KEY (AccountId)
+        REFERENCES dbo.Account (AccountId),
+    CONSTRAINT UQ_CategoryShare_Category_Account UNIQUE (CategoryId, AccountId)
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX_CategoryShare_AccountId ON dbo.CategoryShare (AccountId);
+GO
+
 CREATE TABLE dbo.ServicePlan
 (
     PlanId        INT            IDENTITY(1,1) NOT NULL,
@@ -174,7 +196,9 @@ INSERT INTO dbo.Account (AccountId, Username, Password, Salt, FullName, Email, I
 (2, N'demo', '96daed2d27b33bcddfb6a8e017cbea953024b29277233c2b0f20f502e25a7bd4', '465CC7CA6904DC7880FF14406A039BD8',
     N'Nguyễn Minh Anh', N'minhanh@example.com', 0, 0, DATEADD(DAY, -30, GETDATE())),
 (3, N'lan', '2b0f652cf27c8f4086f45ad1e3a5c83f670a6f9920efdf1364e889326d962191', '9E3F98088A846BB0B468DE782E089229',
-    N'Trần Thị Lan', N'lan.tran@example.com', 0, 1, DATEADD(DAY, -3, GETDATE()));
+    N'Trần Thị Lan', N'lan.tran@example.com', 0, 1, DATEADD(DAY, -3, GETDATE())),
+(4, N'binh', '8c2c61682eca79dababfede7effdad2476bd55367a190decb5b89e39bfc8428d', 'C41D7E09B2A65F38D0E1A9C47B3F2865',
+    N'Lê Văn Bình', N'binh.le@example.com', 0, 0, DATEADD(DAY, -41, GETDATE()));
 SET IDENTITY_INSERT dbo.Account OFF;
 GO
 
@@ -187,7 +211,9 @@ INSERT INTO dbo.Category (CategoryId, AccountId, CategoryName, Color, CreatedDat
 (4, 2, N'Mua sắm',   '#D97706', DATEADD(DAY, -20, GETDATE())),
 (5, 1, N'Việc chung', '#475569', DATEADD(DAY, -60, GETDATE())),
 (6, 3, N'Việc chung', '#475569', DATEADD(DAY, -3, GETDATE())),
-(7, 3, N'Gia đình',  '#DB2777', DATEADD(DAY, -3, GETDATE()));
+(7, 3, N'Gia đình',  '#DB2777', DATEADD(DAY, -3, GETDATE())),
+(8, 4, N'Việc chung', '#475569', DATEADD(DAY, -41, GETDATE())),
+(9, 4, N'Đồ án môn Web', '#0891B2', DATEADD(DAY, -12, GETDATE()));
 SET IDENTITY_INSERT dbo.Category OFF;
 GO
 
@@ -257,7 +283,23 @@ Làm lại ví dụ CRUD trên lớp để chuẩn bị kiểm tra giữa kỳ.'
     DATEADD(HOUR, 21, CAST(CAST(DATEADD(DAY, 2, GETDATE()) AS DATE) AS DATETIME)), N'Cao', N'Đang làm', DATEADD(DAY, -2, GETDATE()), NULL),
 (19, 7, N'Đón em ở trường',
     NULL,
-    DATEADD(HOUR, 17, CAST(CAST(GETDATE() AS DATE) AS DATETIME)), N'Trung bình', N'Chưa làm', DATEADD(DAY, -1, GETDATE()), NULL);
+    DATEADD(HOUR, 17, CAST(CAST(GETDATE() AS DATE) AS DATETIME)), N'Trung bình', N'Chưa làm', DATEADD(DAY, -1, GETDATE()), NULL),
+-- Tài khoản binh (Pro): danh sách Đồ án môn Web được chia sẻ với demo
+(20, 9, N'Chốt giao diện trang chủ',
+    NULL,
+    DATEADD(HOUR, 17, CAST(CAST(DATEADD(DAY, -1, GETDATE()) AS DATE) AS DATETIME)), N'Cao', N'Hoàn thành', DATEADD(DAY, -10, GETDATE()), DATEADD(DAY, -2, GETDATE())),
+(21, 9, N'Viết phần Entity Framework trong báo cáo',
+    N'Bình viết phần cấu hình DbContext, Minh Anh viết phần truy vấn LINQ.',
+    DATEADD(HOUR, 21, CAST(CAST(DATEADD(DAY, 3, GETDATE()) AS DATE) AS DATETIME)), N'Cao', N'Đang làm', DATEADD(DAY, -6, GETDATE()), NULL),
+(22, 9, N'Làm slide thuyết trình',
+    NULL,
+    DATEADD(HOUR, 20, CAST(CAST(DATEADD(DAY, 6, GETDATE()) AS DATE) AS DATETIME)), N'Trung bình', N'Chưa làm', DATEADD(DAY, -3, GETDATE()), NULL),
+(23, 9, N'Kiểm thử chức năng đăng nhập',
+    NULL,
+    DATEADD(HOUR, 22, CAST(CAST(DATEADD(DAY, 1, GETDATE()) AS DATE) AS DATETIME)), N'Trung bình', N'Chưa làm', DATEADD(DAY, -2, GETDATE()), NULL),
+(24, 8, N'Gia hạn thẻ thư viện',
+    NULL,
+    DATEADD(HOUR, 11, CAST(CAST(DATEADD(DAY, 5, GETDATE()) AS DATE) AS DATETIME)), N'Thấp', N'Chưa làm', DATEADD(DAY, -4, GETDATE()), NULL);
 SET IDENTITY_INSERT dbo.TodoItem OFF;
 GO
 
@@ -279,7 +321,11 @@ INSERT INTO dbo.SubTask (TodoId, Title, IsDone) VALUES
 (15, N'Thịt, cá', 0),
 (15, N'Trứng, sữa', 0),
 (18, N'Phân công phần việc', 1),
-(18, N'Ghép báo cáo', 0);
+(18, N'Ghép báo cáo', 0),
+(21, N'Mô tả cấu hình DbContext', 1),
+(21, N'Viết phần truy vấn LINQ', 0),
+(22, N'Dàn ý 10 slide', 1),
+(22, N'Chèn hình chụp màn hình demo', 0);
 GO
 
 /* ---- Gói dịch vụ Pro ---- */
@@ -291,11 +337,12 @@ INSERT INTO dbo.ServicePlan (PlanId, PlanName, Months, Price, Description, IsAct
 SET IDENTITY_INSERT dbo.ServicePlan OFF;
 GO
 
-/* ---- Đăng ký gói: demo đã dùng hết gói 1 tháng, đang chờ xác nhận gói 6 tháng ---- */
+/* ---- Đăng ký gói: demo đã dùng hết gói 1 tháng, đang chờ xác nhận gói 6 tháng; binh đang dùng gói 12 tháng ---- */
 SET IDENTITY_INSERT dbo.Subscription ON;
 INSERT INTO dbo.Subscription (SubscriptionId, AccountId, PlanId, RegisterDate, Months, Price, Status, StartDate, EndDate) VALUES
 (1, 2, 1, DATEADD(DAY, -61, GETDATE()), 1, 29000, N'Đã xác nhận', DATEADD(DAY, -60, GETDATE()), DATEADD(MONTH, 1, DATEADD(DAY, -60, GETDATE()))),
-(2, 2, 2, DATEADD(HOUR, -26, GETDATE()), 6, 149000, N'Chờ xác nhận', NULL, NULL);
+(2, 2, 2, DATEADD(HOUR, -26, GETDATE()), 6, 149000, N'Chờ xác nhận', NULL, NULL),
+(3, 4, 3, DATEADD(DAY, -41, GETDATE()), 12, 249000, N'Đã xác nhận', DATEADD(DAY, -40, GETDATE()), DATEADD(MONTH, 12, DATEADD(DAY, -40, GETDATE())));
 SET IDENTITY_INSERT dbo.Subscription OFF;
 GO
 
@@ -318,11 +365,19 @@ INSERT INTO dbo.SupportTicket (TicketId, AccountId, Subject, Content, IsPriority
 SET IDENTITY_INSERT dbo.SupportTicket OFF;
 GO
 
+/* ---- Chia sẻ danh sách: binh chia sẻ "Đồ án môn Web" với demo ---- */
+SET IDENTITY_INSERT dbo.CategoryShare ON;
+INSERT INTO dbo.CategoryShare (CategoryShareId, CategoryId, AccountId, SharedDate) VALUES
+(1, 9, 2, DATEADD(DAY, -9, GETDATE()));
+SET IDENTITY_INSERT dbo.CategoryShare OFF;
+GO
+
 /* ---- Kiểm tra nhanh ---- */
 SELECT N'Account' AS [Bảng], COUNT(*) AS [Số dòng] FROM dbo.Account
 UNION ALL SELECT N'Category', COUNT(*) FROM dbo.Category
 UNION ALL SELECT N'TodoItem', COUNT(*) FROM dbo.TodoItem
 UNION ALL SELECT N'SubTask', COUNT(*) FROM dbo.SubTask
+UNION ALL SELECT N'CategoryShare', COUNT(*) FROM dbo.CategoryShare
 UNION ALL SELECT N'ServicePlan', COUNT(*) FROM dbo.ServicePlan
 UNION ALL SELECT N'Subscription', COUNT(*) FROM dbo.Subscription
 UNION ALL SELECT N'SupportTicket', COUNT(*) FROM dbo.SupportTicket;

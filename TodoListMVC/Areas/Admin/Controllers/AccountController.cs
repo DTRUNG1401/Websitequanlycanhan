@@ -191,6 +191,8 @@ namespace TodoListMVC.Areas.Admin.Controllers
             }
 
             string username = account.Username;
+            // Các danh sách người khác chia sẻ cho tài khoản này không tự xóa theo, phải xóa trước
+            db.CategoryShares.RemoveRange(db.CategoryShares.Where(s => s.AccountId == id));
             db.Accounts.Remove(account);
             db.SaveChanges();
 

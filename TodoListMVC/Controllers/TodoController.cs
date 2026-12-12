@@ -16,18 +16,24 @@ namespace TodoListMVC.Controllers
         public ActionResult Index(int? id, string view, string keyword, string priority, string sort, DateTime? date, int page = 1)
         {
             Category category = null;
-            IQueryable<TodoItem> todos = MyTodos.Include(t => t.Category).Include(t => t.SubTasks);
+            string ownerName = null;
+            int memberCount = 0;
+            // Trang "Tất cả", "Hôm nay"... chỉ gồm danh sách của mình; danh sách được chia sẻ xem riêng từng cái
+            IQueryable<TodoItem> todos = MyTodos;
 
             if (id.HasValue)
             {
-                category = MyCategories.FirstOrDefault(c => c.CategoryId == id.Value);
+                int categoryId = id.Value;
+                category = AccessibleCategories.Include(c => c.Account).FirstOrDefault(c => c.CategoryId == categoryId);
                 if (category == null)
                 {
                     return HttpNotFound();
                 }
-                int categoryId = id.Value;
-                todos = todos.Where(t => t.CategoryId == categoryId);
+                todos = AccessibleTodos.Where(t => t.CategoryId == categoryId);
+                ownerName = category.AccountId == CurrentAccountId ? null : category.Account.FullName;
+                memberCount = db.CategoryShares.Count(s => s.CategoryId == categoryId);
             }
+            todos = todos.Include(t => t.Category).Include(t => t.SubTasks);
 
             // Bộ lọc dùng chung cho mọi tab: từ khóa, mức ưu tiên, ngày
             todos = todos.ApplyKeyword(keyword);
@@ -66,6 +72,8 @@ namespace TodoListMVC.Controllers
                 Todos = new PagedList<TodoItem>(todos.ApplyView(view, now).ApplySort(sort), page, PageSize),
                 ViewCounts = counts,
                 Categories = MyCategories.OrderBy(c => c.CategoryId).ToList(),
+                OwnerName = ownerName,
+                MemberCount = memberCount,
                 QuickAdd = new QuickAddModel { CategoryId = id, DueDate = date }
             };
             return View(model);
@@ -74,7 +82,7 @@ namespace TodoListMVC.Controllers
         // GET: /Todo/Details/5 - Chi tiết công việc + việc con
         public ActionResult Details(int id)
         {
-            TodoItem todo = MyTodos.Include(t => t.Category).FirstOrDefault(t => t.TodoId == id);
+            TodoItem todo = AccessibleTodos.Include(t => t.Category).FirstOrDefault(t => t.TodoId == id);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -91,7 +99,7 @@ namespace TodoListMVC.Controllers
                 return RedirectToAction("Create", "Category");
             }
 
-            PopulateDropdowns();
+            PopulateDropdowns(categoryId);
             return View(new TodoFormViewModel
             {
                 CategoryId = categoryId,
@@ -111,7 +119,7 @@ namespace TodoListMVC.Controllers
             ValidateForm(model, null);
             if (!ModelState.IsValid)
             {
-                PopulateDropdowns();
+                PopulateDropdowns(model.CategoryId);
                 return View(model);
             }
 
@@ -138,7 +146,7 @@ namespace TodoListMVC.Controllers
             }
 
             int categoryId = model.CategoryId.Value;
-            if (!MyCategories.Any(c => c.CategoryId == categoryId))
+            if (!AccessibleCategories.Any(c => c.CategoryId == categoryId))
             {
                 return HttpNotFound();
             }
@@ -162,7 +170,7 @@ namespace TodoListMVC.Controllers
         // GET: /Todo/Edit/5
         public ActionResult Edit(int id)
         {
-            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            TodoItem todo = AccessibleTodos.FirstOrDefault(t => t.TodoId == id);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -178,7 +186,7 @@ namespace TodoListMVC.Controllers
         public ActionResult Edit(TodoFormViewModel model)
         {
             int todoId = model.TodoId;
-            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == todoId);
+            TodoItem todo = AccessibleTodos.FirstOrDefault(t => t.TodoId == todoId);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -186,6 +194,12 @@ namespace TodoListMVC.Controllers
 
             KeepRepeatIfLocked(model, todo.RepeatType);
             ValidateForm(model, todo.RepeatType);
+            // Việc trong danh sách người khác chia sẻ thì giữ nguyên ở danh sách đó
+            int currentCategoryId = todo.CategoryId;
+            if (model.CategoryId.HasValue && model.CategoryId.Value != currentCategoryId && !MyCategories.Any(c => c.CategoryId == currentCategoryId))
+            {
+                ModelState.AddModelError("CategoryId", "Công việc trong danh sách được chia sẻ không chuyển sang danh sách khác được.");
+            }
             if (!ModelState.IsValid)
             {
                 PopulateDropdowns(todo.CategoryId);
@@ -204,7 +218,7 @@ namespace TodoListMVC.Controllers
         // GET: /Todo/Delete/5 - Trang xác nhận xóa
         public ActionResult Delete(int id)
         {
-            TodoItem todo = MyTodos.Include(t => t.Category).Include(t => t.SubTasks).FirstOrDefault(t => t.TodoId == id);
+            TodoItem todo = AccessibleTodos.Include(t => t.Category).Include(t => t.SubTasks).FirstOrDefault(t => t.TodoId == id);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -217,7 +231,7 @@ namespace TodoListMVC.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            TodoItem todo = AccessibleTodos.FirstOrDefault(t => t.TodoId == id);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -237,7 +251,7 @@ namespace TodoListMVC.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ToggleComplete(int id, string returnUrl)
         {
-            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            TodoItem todo = AccessibleTodos.FirstOrDefault(t => t.TodoId == id);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -256,7 +270,7 @@ namespace TodoListMVC.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult SetStatus(int id, string status)
         {
-            TodoItem todo = MyTodos.FirstOrDefault(t => t.TodoId == id);
+            TodoItem todo = AccessibleTodos.FirstOrDefault(t => t.TodoId == id);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -286,7 +300,7 @@ namespace TodoListMVC.Controllers
             }
 
             int todoId = form.TodoId;
-            TodoItem todo = MyTodos.Include(t => t.Category).FirstOrDefault(t => t.TodoId == todoId);
+            TodoItem todo = AccessibleTodos.Include(t => t.Category).FirstOrDefault(t => t.TodoId == todoId);
             if (todo == null)
             {
                 return HttpNotFound();
@@ -424,12 +438,13 @@ namespace TodoListMVC.Controllers
 
         public ActionResult Export(int? id, string view, string keyword, string priority, string sort, DateTime? date)
         {
-            IQueryable<TodoItem> todos = MyTodos.Include(t => t.Category).Include(t => t.SubTasks);
+            IQueryable<TodoItem> todos = MyTodos;
             if (id.HasValue)
             {
                 int categoryId = id.Value;
-                todos = todos.Where(t => t.CategoryId == categoryId);
+                todos = AccessibleTodos.Where(t => t.CategoryId == categoryId);
             }
+            todos = todos.Include(t => t.Category).Include(t => t.SubTasks);
             todos = todos.ApplyKeyword(keyword);
             if (!string.IsNullOrEmpty(priority) && TodoPriority.All.Contains(priority))
             {
@@ -479,10 +494,11 @@ namespace TodoListMVC.Controllers
             };
         }
 
+        // Việc con thuộc công việc tôi được sửa (của mình hoặc trong danh sách được chia sẻ)
         private SubTask FindMySubTask(int id)
         {
-            int accountId = CurrentAccountId;
-            return db.SubTasks.FirstOrDefault(s => s.SubTaskId == id && s.TodoItem.Category.AccountId == accountId);
+            IQueryable<int> todoIds = AccessibleTodos.Select(t => t.TodoId);
+            return db.SubTasks.FirstOrDefault(s => s.SubTaskId == id && todoIds.Contains(s.TodoId));
         }
 
         // Ô "Lặp lại" bị khóa (không phải Pro) thì trình duyệt không gửi lên: giữ nguyên giá trị cũ
@@ -505,7 +521,7 @@ namespace TodoListMVC.Controllers
             if (model.CategoryId.HasValue)
             {
                 int categoryId = model.CategoryId.Value;
-                if (!MyCategories.Any(c => c.CategoryId == categoryId))
+                if (!AccessibleCategories.Any(c => c.CategoryId == categoryId))
                 {
                     ModelState.AddModelError("CategoryId", "Danh sách không tồn tại.");
                 }
@@ -549,11 +565,28 @@ namespace TodoListMVC.Controllers
 
         private void PopulateDropdowns(int? categoryId = null)
         {
-            ViewBag.Categories = new SelectList(MyCategories.OrderBy(c => c.CategoryId).ToList(), "CategoryId", "CategoryName");
+            // Ô chọn danh sách: danh sách của mình trước, danh sách được chia sẻ xếp vào nhóm riêng
+            var mine = MyCategories.OrderBy(c => c.CategoryId)
+                .Select(c => new { c.CategoryId, c.CategoryName, Group = "Danh sách của tôi" }).ToList();
+            var shared = SharedWithMe.OrderBy(c => c.CategoryName)
+                .Select(c => new { c.CategoryId, c.CategoryName, Group = "Được chia sẻ với tôi" }).ToList();
+            ViewBag.Categories = shared.Count == 0
+                ? new SelectList(mine, "CategoryId", "CategoryName")
+                : new SelectList(mine.Concat(shared), "CategoryId", "CategoryName", "Group", null, null);
             ViewBag.Priorities = new SelectList(TodoPriority.All);
             ViewBag.Statuses = new SelectList(TodoStatus.All);
             ViewBag.Repeats = new SelectList(TodoRepeat.All);
-            ViewBag.CanRepeat = categoryId.HasValue ? ListOwnerIsPro(categoryId.Value) : CurrentIsPro;
+            // Việc lặp lại tính theo chủ danh sách (danh sách được chia sẻ thì chủ luôn đang dùng Pro)
+            bool canRepeat = CurrentIsPro;
+            if (categoryId.HasValue)
+            {
+                int id = categoryId.Value;
+                if (AccessibleCategories.Any(c => c.CategoryId == id))
+                {
+                    canRepeat = ListOwnerIsPro(id);
+                }
+            }
+            ViewBag.CanRepeat = canRepeat;
         }
     }
 }

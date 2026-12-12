@@ -132,9 +132,11 @@
     <Compile Include="Helpers\QueryExtensions.cs" />
     <Compile Include="Helpers\RepeatHelper.cs" />
     <Compile Include="Helpers\SessionKeys.cs" />
+    <Compile Include="Helpers\ShareHelper.cs" />
     <Compile Include="Helpers\TodoQuery.cs" />
     <Compile Include="Models\Account.cs" />
     <Compile Include="Models\Category.cs" />
+    <Compile Include="Models\CategoryShare.cs" />
     <Compile Include="Models\ServicePlan.cs" />
     <Compile Include="Models\StatusConstants.cs" />
     <Compile Include="Models\Subscription.cs" />
@@ -206,6 +208,7 @@
     <Content Include="Views\Category\Delete.cshtml" />
     <Content Include="Views\Category\Edit.cshtml" />
     <Content Include="Views\Category\Index.cshtml" />
+    <Content Include="Views\Category\Share.cshtml" />
     <Content Include="Views\Dashboard\Index.cshtml" />
     <Content Include="Views\Error\NotFound.cshtml" />
     <Content Include="Views\Error\ServerError.cshtml" />

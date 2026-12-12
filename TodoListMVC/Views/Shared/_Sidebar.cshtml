@@ -69,6 +69,24 @@
                 <i class="bi bi-folder2" aria-hidden="true"></i><span class="nav-text">Quản lý danh sách</span>
             </a>
 
+            @if (Model.SharedCategories != null && Model.SharedCategories.Count > 0)
+            {
+                <div class="nav-label"><span>Được chia sẻ với tôi</span></div>
+                foreach (var c in Model.SharedCategories)
+                {
+                    string key = "cat-" + c.CategoryId;
+                    <a class="nav-link @Active(key)" href="@Url.Action("Index", "Todo", new { area = "", id = c.CategoryId })" aria-current="@Current(key)" title="Danh sách của @c.OwnerName">
+                        <span class="cat-dot" style="--cat-color: @c.Color" aria-hidden="true"></span>
+                        <span class="nav-text">@c.CategoryName</span>
+                        <i class="bi bi-people nav-shared" aria-label="Được chia sẻ"></i>
+                        @if (c.Open > 0)
+                        {
+                            <span class="nav-count" title="Việc chưa xong">@c.Open</span>
+                        }
+                    </a>
+                }
+            }
+
             <div class="nav-label"><span>Dịch vụ</span></div>
             <a class="nav-link @Active("service")" href="@Url.Action("Index", "Service", new { area = "" })" aria-current="@Current("service")">
                 <i class="bi bi-gem" aria-hidden="true"></i><span class="nav-text">@(Model.IsPro ? "Gói Pro của tôi" : "Nâng cấp Pro")</span>

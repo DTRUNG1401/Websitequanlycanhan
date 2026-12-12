@@ -11,6 +11,7 @@ namespace TodoListMVC.Models
         public Category()
         {
             TodoItems = new HashSet<TodoItem>();
+            Shares = new HashSet<CategoryShare>();
         }
 
         [Key]
@@ -40,5 +41,8 @@ namespace TodoListMVC.Models
 
         // Một danh sách có nhiều công việc
         public virtual ICollection<TodoItem> TodoItems { get; set; }
+
+        // Những người được chủ danh sách mời dùng chung
+        public virtual ICollection<CategoryShare> Shares { get; set; }
     }
 }

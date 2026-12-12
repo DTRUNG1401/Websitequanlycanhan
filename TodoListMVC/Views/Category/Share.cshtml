@@ -1,0 +1,121 @@
+﻿@model TodoListMVC.Models.ViewModels.ShareViewModel
+@{
+    ViewBag.Title = "Chia sẻ danh sách";
+    var c = Model.Category;
+    ViewBag.ActiveNav = "cat-" + c.CategoryId;
+    var inviteAttrs = new Dictionary<string, object>
+    {
+        { "class", "form-control" },
+        { "maxlength", "100" },
+        { "placeholder", "VD: binh" },
+        { "autocomplete", "off" }
+    };
+    if (Model.IsFull)
+    {
+        inviteAttrs["disabled"] = "disabled";
+    }
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index")">Danh sách của tôi</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })">@c.CategoryName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chia sẻ</li>
+    </ol>
+</nav>
+
+<div class="app-head">
+    <div>
+        <h1><span class="cat-dot" style="--cat-color: @c.Color" aria-hidden="true"></span> Chia sẻ "@c.CategoryName"</h1>
+        <p class="app-head-sub">Người được mời xem, thêm, sửa và đánh dấu xong công việc trong danh sách này</p>
+    </div>
+</div>
+
+<div class="share-layout">
+    @if (Model.CanShare)
+    {
+        <section class="box" aria-labelledby="invite-title">
+            <div class="box-head"><h2 id="invite-title"><i class="bi bi-person-plus" aria-hidden="true"></i> Mời người dùng chung</h2></div>
+            <div class="box-body">
+                @using (Html.BeginForm("Share", "Category", new { id = c.CategoryId }, FormMethod.Post, new { novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.LabelFor(m => m.Invite, new { @class = "form-label" })
+                    <div class="share-invite">
+                        @Html.TextBoxFor(m => m.Invite, inviteAttrs)
+                        <button type="submit" class="btn btn-primary" @(Model.IsFull ? "disabled" : "")>Mời</button>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Invite)
+                    if (Model.IsFull)
+                    {
+                        <p class="text-danger small mb-1 mt-2">Đã đủ @ShareHelper.MaxMembers người. Bỏ chia sẻ bớt để mời người khác.</p>
+                    }
+                    <p class="form-text mb-0">
+                        Người đó cần có tài khoản TodoList. Mỗi danh sách chia sẻ được cho tối đa @ShareHelper.MaxMembers người.
+                        Chỉ bạn mới đổi tên, xóa hoặc chia sẻ danh sách.
+                    </p>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="box pro-lock">
+            <div class="box-body">
+                <span class="pro-badge">PRO</span>
+                <h2>Chia sẻ danh sách là tính năng của gói Pro</h2>
+                <p>
+                    Mời bạn bè, người thân hoặc thành viên nhóm cùng dùng một danh sách: đi chợ cho cả nhà, đồ án nhóm, việc chung của phòng trọ...
+                    Ai cũng thêm và đánh dấu xong được, không cần gửi qua lại.
+                </p>
+                @if (Model.Members.Count > 0)
+                {
+                    <p>Gói Pro của bạn đã hết hạn nên @Model.Members.Count người bên dưới tạm thời không mở được danh sách. Gia hạn Pro để họ dùng lại.</p>
+                }
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="@Url.Action("Index", "Service")" class="btn btn-accent">Nâng cấp Pro</a>
+                    <a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })" class="btn btn-outline-secondary">Về danh sách</a>
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="box" aria-labelledby="member-title">
+        <div class="box-head">
+            <h2 id="member-title"><i class="bi bi-people" aria-hidden="true"></i> Người dùng chung</h2>
+            <span class="text-muted small">@Model.Members.Count / @ShareHelper.MaxMembers người</span>
+        </div>
+        <ul class="member-list">
+            <li class="member-row">
+                <span class="avatar" aria-hidden="true">@DisplayHelper.Initial(Session[SessionKeys.FullName] as string)</span>
+                <div class="member-info">
+                    <strong>Bạn</strong>
+                    <span>Chủ danh sách</span>
+                </div>
+            </li>
+            @foreach (var m in Model.Members)
+            {
+                <li class="member-row">
+                    <span class="avatar avatar-muted" aria-hidden="true">@DisplayHelper.Initial(m.FullName)</span>
+                    <div class="member-info">
+                        <strong>@m.FullName</strong>
+                        <span>@m.Username · từ @DisplayHelper.FormatDate(m.SharedDate)</span>
+                    </div>
+                    @using (Html.BeginForm("Unshare", "Category", new { id = m.CategoryShareId }, FormMethod.Post, new { data_confirm = "Bỏ chia sẻ với " + m.FullName + "? Người này sẽ không xem được danh sách nữa." }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Bỏ chia sẻ</button>
+                    }
+                </li>
+            }
+        </ul>
+        @if (Model.Members.Count == 0)
+        {
+            <p class="member-empty">Chưa chia sẻ với ai.@(Model.CanShare ? " Mời bằng tên đăng nhập hoặc email ở trên." : "")</p>
+        }
+    </section>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

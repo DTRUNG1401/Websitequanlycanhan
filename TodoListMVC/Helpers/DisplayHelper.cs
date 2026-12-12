@@ -19,6 +19,18 @@ namespace TodoListMVC.Helpers
             return DayNames[(int)date.DayOfWeek];
         }
 
+        // Chữ cái đầu của tên (chữ cuối trong họ tên) để hiện trong ô tròn
+        public static string Initial(string fullName)
+        {
+            string name = (fullName ?? string.Empty).Trim();
+            if (name.Length == 0)
+            {
+                return "?";
+            }
+            string[] parts = name.Split(' ');
+            return parts[parts.Length - 1].Substring(0, 1).ToUpper();
+        }
+
         public static string FormatDate(DateTime date)
         {
             return date.ToString("dd/MM/yyyy", Inv);

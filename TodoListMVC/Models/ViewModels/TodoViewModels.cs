@@ -25,6 +25,17 @@ namespace TodoListMVC.Models.ViewModels
         // Các danh sách của người dùng (ô chọn khi thêm nhanh)
         public List<Category> Categories { get; set; }
 
+        // Danh sách do người khác chia sẻ: tên chủ danh sách; danh sách của mình: null
+        public string OwnerName { get; set; }
+
+        // Số người đang dùng chung danh sách này
+        public int MemberCount { get; set; }
+
+        public bool IsShared
+        {
+            get { return OwnerName != null; }
+        }
+
         public QuickAddModel QuickAdd { get; set; }
 
         public int? CurrentCategoryId

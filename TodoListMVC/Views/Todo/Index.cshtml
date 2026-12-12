@@ -33,10 +33,27 @@
             @Model.PageTitle
         </h1>
         <p class="app-head-sub">@total công việc · @open chưa xong</p>
+        @if (Model.IsShared)
+        {
+            <p class="shared-by"><i class="bi bi-people" aria-hidden="true"></i> Danh sách của @Model.OwnerName, chia sẻ với bạn</p>
+        }
+        else if (Model.MemberCount > 0)
+        {
+            <p class="shared-by"><i class="bi bi-people" aria-hidden="true"></i> Đang dùng chung với @Model.MemberCount người</p>
+        }
     </div>
     <div class="app-head-actions">
-        @if (category != null)
+        @if (category != null && Model.IsShared)
         {
+            using (Html.BeginForm("Leave", "Category", new { id = category.CategoryId }, FormMethod.Post, new { data_confirm = "Rời danh sách \"" + category.CategoryName + "\"? Bạn sẽ không xem được các công việc trong danh sách này nữa." }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Rời danh sách</button>
+            }
+        }
+        else if (category != null)
+        {
+            <a href="@Url.Action("Share", "Category", new { id = category.CategoryId })" class="btn btn-outline-secondary btn-sm"><i class="bi bi-people" aria-hidden="true"></i> Chia sẻ</a>
             <a href="@Url.Action("Edit", "Category", new { id = category.CategoryId })" class="btn btn-outline-secondary btn-sm">Sửa danh sách</a>
         }
         <a href="@Url.Action("Export", new { id = Model.CurrentCategoryId, view = Model.View, keyword = Model.Keyword, priority = Model.Priority, sort = Model.Sort, date = dateValue })" class="btn btn-outline-secondary btn-sm">

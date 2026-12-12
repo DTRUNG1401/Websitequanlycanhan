@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ClassDiagram MajorVersion="1" MinorVersion="1">
-  <Comment CommentText="Class Diagram - TodoListMVC&#xD;&#xA;11 entity ánh xạ 11 bảng của database TodoListDB và lớp TodoListDBContext (Entity Framework 6).&#xD;&#xA;Công việc: Account 1 - n Category, Category 1 - n TodoItem, TodoItem 1 - n SubTask.&#xD;&#xA;Cửa hàng: Account 1 - n ShopOrder, ShopOrder 1 - n OrderDetail, Product 1 - n OrderDetail, ProductType 1 - n Product.&#xD;&#xA;Dịch vụ: Account 1 - n Subscription, ServicePlan 1 - n Subscription, Account 1 - n SupportTicket.">
+  <Comment CommentText="Class Diagram - TodoListMVC&#xD;&#xA;8 entity ánh xạ 8 bảng của database TodoListDB và lớp TodoListDBContext (Entity Framework 6).&#xD;&#xA;Công việc: Account 1 - n Category, Category 1 - n TodoItem, TodoItem 1 - n SubTask.&#xD;&#xA;Chia sẻ: Category 1 - n CategoryShare, Account 1 - n CategoryShare (danh sách được chia sẻ cho tài khoản).&#xD;&#xA;Dịch vụ: Account 1 - n Subscription, ServicePlan 1 - n Subscription, Account 1 - n SupportTicket.">
     <Position X="7.75" Y="13.5" Height="1.75" Width="4" />
   </Comment>
   <Class Name="TodoListMVC.Models.Account">
@@ -11,7 +11,7 @@
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
       <Property Name="Categories" />
-      <Property Name="ShopOrders" />
+      <Property Name="CategoryShares" />
       <Property Name="Subscriptions" />
       <Property Name="SupportTickets" />
     </ShowAsCollectionAssociation>
@@ -24,6 +24,7 @@
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
       <Property Name="TodoItems" />
+      <Property Name="Shares" />
     </ShowAsCollectionAssociation>
   </Class>
   <Class Name="TodoListMVC.Models.TodoItem">
@@ -43,42 +44,12 @@
       <FileName>Models\SubTask.cs</FileName>
     </TypeIdentifier>
   </Class>
-  <Class Name="TodoListMVC.Models.ShopOrder">
-    <Position X="0.5" Y="5" Width="2.25" />
-    <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
-      <FileName>Models\ShopOrder.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="OrderDetails" />
-    </ShowAsCollectionAssociation>
-  </Class>
-  <Class Name="TodoListMVC.Models.OrderDetail">
+  <Class Name="TodoListMVC.Models.CategoryShare">
     <Position X="3.5" Y="5" Width="2" />
     <TypeIdentifier>
       <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
-      <FileName>Models\OrderDetail.cs</FileName>
+      <FileName>Models\CategoryShare.cs</FileName>
     </TypeIdentifier>
-  </Class>
-  <Class Name="TodoListMVC.Models.Product">
-    <Position X="6.5" Y="5" Width="2.25" />
-    <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
-      <FileName>Models\Product.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="OrderDetails" />
-    </ShowAsCollectionAssociation>
-  </Class>
-  <Class Name="TodoListMVC.Models.ProductType">
-    <Position X="9.75" Y="5" Width="2" />
-    <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
-      <FileName>Models\ProductType.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsCollectionAssociation>
-      <Property Name="Products" />
-    </ShowAsCollectionAssociation>
   </Class>
   <Class Name="TodoListMVC.Models.Subscription">
     <Position X="0.5" Y="9.25" Width="2.25" />

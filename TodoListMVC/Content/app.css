@@ -595,6 +595,11 @@
     text-align: center;
 }
 
+.nav-shared {
+    color: var(--tl-gray-500);
+    font-size: .875rem;
+}
+
 .nav-count-danger {
     background: var(--tl-danger-tint);
     color: var(--tl-danger);
@@ -1828,6 +1833,84 @@ a.cal-date:hover {
 
 .pro-lock p {
     color: var(--tl-gray-700);
+}
+
+/* Chia sẻ danh sách (gói Pro) */
+.shared-by {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    width: fit-content;
+    margin: .375rem 0 0;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background: var(--tl-gray-100);
+    color: var(--tl-gray-700);
+    font-size: .8125rem;
+    line-height: 1.5rem;
+}
+
+.share-layout {
+    max-width: 40rem;
+}
+
+.share-invite {
+    display: flex;
+    gap: .5rem;
+}
+
+.share-invite .form-control {
+    min-width: 0;
+}
+
+.share-invite .btn {
+    flex: none;
+    padding-inline: 1.25rem;
+}
+
+.member-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.member-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1.25rem;
+}
+
+.member-row + .member-row {
+    border-top: 1px solid var(--tl-gray-100);
+}
+
+.member-row .avatar {
+    flex: none;
+}
+
+.member-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.member-info span {
+    color: var(--tl-gray-600);
+    font-size: .8125rem;
+}
+
+.avatar-muted {
+    background: var(--tl-gray-100);
+    color: var(--tl-gray-700);
+}
+
+.member-empty {
+    margin: 0;
+    padding: 0 1.25rem 1rem;
+    color: var(--tl-gray-600);
+    font-size: .875rem;
 }
 
 /* Điện thoại: lịch dạng danh sách theo ngày */

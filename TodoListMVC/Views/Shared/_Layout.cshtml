@@ -2,7 +2,7 @@
     string fullName = (Session[SessionKeys.FullName] as string) ?? "Người dùng";
     string username = (Session[SessionKeys.Username] as string) ?? string.Empty;
     bool isAdmin = Session[SessionKeys.IsAdmin] is bool && (bool)Session[SessionKeys.IsAdmin];
-    string initial = fullName.Trim().Length > 0 ? fullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper() : "?";
+    string initial = DisplayHelper.Initial(fullName);
     string activeNav = ViewBag.ActiveNav as string;
     string searchKeyword = ViewBag.SearchKeyword as string;
 }
