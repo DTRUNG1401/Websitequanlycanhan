@@ -1,20 +1,22 @@
 ﻿@{
     ViewBag.Title = "Quản lý danh sách công việc cá nhân";
     Layout = "~/Views/Shared/_PublicLayout.cshtml";
+    string trialText = "Đăng ký dùng thử " + ProBenefits.TrialDays + " ngày miễn phí";
 }
 
 <section class="container landing-hero">
     <div class="row g-4 g-lg-5 align-items-center">
         <div class="col-lg-6">
-            <h1>Ghi lại mọi việc cần làm, không bỏ sót hạn nào</h1>
+            <h1>Quản lý công việc cá nhân gọn gàng, không bỏ sót hạn nào</h1>
             <p class="landing-lead">
-                TodoList giúp bạn chia công việc theo danh sách, đặt hạn và mức ưu tiên,
-                chia nhỏ thành việc con và xem tất cả trên lịch tháng.
+                TodoList là website giúp bạn ghi lại mọi việc cần làm cho việc học, việc làm và việc nhà:
+                chia theo danh sách, đặt hạn và mức ưu tiên, chia nhỏ thành việc con và theo dõi tất cả trên lịch.
             </p>
             <div class="landing-cta">
-                <a href="@Url.Action("Register", "Account")" class="btn btn-accent btn-lg">Đăng ký miễn phí</a>
+                <a href="@Url.Action("Register", "Account")" class="btn btn-accent btn-lg">@trialText</a>
                 <a href="@Url.Action("Login", "Account")" class="btn btn-outline-secondary btn-lg">Đăng nhập</a>
             </div>
+            <p class="landing-trial"><i class="bi bi-gift" aria-hidden="true"></i> Dùng đầy đủ tính năng Pro trong @ProBenefits.TrialDays ngày, không cần thanh toán. Hết hạn tự chuyển về gói miễn phí, dữ liệu vẫn giữ nguyên.</p>
         </div>
         <div class="col-lg-6">
             <div class="demo-board" aria-hidden="true">
@@ -50,46 +52,87 @@
 </section>
 
 <section class="container section" aria-labelledby="features-title">
-    <h2 class="section-title" id="features-title">Đủ dùng cho việc học, việc làm và việc nhà</h2>
+    <h2 class="section-title" id="features-title">TodoList hỗ trợ những gì?</h2>
     <div class="feature-grid">
         <div class="feature">
             <span class="feature-icon" aria-hidden="true"><i class="bi bi-folder2"></i></span>
             <h3>Danh sách theo chủ đề</h3>
-            <p>Tạo danh sách Học tập, Công việc, Mua sắm... mỗi danh sách một màu, xem tiến độ từng danh sách.</p>
+            <p>Tạo danh sách Học tập, Công việc, Mua sắm... mỗi danh sách một màu và thanh tiến độ riêng.</p>
         </div>
         <div class="feature">
             <span class="feature-icon" aria-hidden="true"><i class="bi bi-flag"></i></span>
-            <h3>Hạn và mức ưu tiên</h3>
-            <p>Đặt ngày giờ hạn, mức ưu tiên Cao / Trung bình / Thấp. Việc quá hạn được đánh dấu đỏ.</p>
+            <h3>Hạn, ưu tiên và trạng thái</h3>
+            <p>Đặt ngày giờ hạn, mức ưu tiên Cao / Trung bình / Thấp, trạng thái Chưa làm / Đang làm / Hoàn thành. Việc quá hạn được tô đỏ.</p>
         </div>
         <div class="feature">
             <span class="feature-icon" aria-hidden="true"><i class="bi bi-list-check"></i></span>
             <h3>Việc con</h3>
-            <p>Chia việc lớn thành các bước nhỏ, đánh dấu từng bước và theo dõi phần trăm hoàn thành.</p>
+            <p>Chia việc lớn thành các bước nhỏ, đánh dấu từng bước và xem phần trăm hoàn thành của công việc.</p>
         </div>
         <div class="feature">
             <span class="feature-icon" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
-            <h3>Tổng quan và lịch</h3>
-            <p>Trang tổng quan cho biết hôm nay cần làm gì, lịch tháng cho thấy hạn của mọi công việc.</p>
+            <h3>Tổng quan và lịch tháng</h3>
+            <p>Trang tổng quan cho biết hôm nay cần làm gì, việc nào quá hạn. Lịch tháng cho thấy hạn của mọi công việc.</p>
         </div>
         <div class="feature">
             <span class="feature-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
-            <h3>Tìm kiếm và xuất Excel</h3>
-            <p>Tìm công việc theo tên, lọc theo tình trạng và ưu tiên, xuất danh sách ra file Excel khi cần.</p>
+            <h3>Tìm kiếm, lọc và xuất Excel</h3>
+            <p>Tìm công việc theo tên, lọc theo tình trạng và mức ưu tiên, sắp xếp theo hạn và xuất danh sách ra file Excel.</p>
         </div>
         <div class="feature">
-            <span class="feature-icon" aria-hidden="true"><i class="bi bi-gem"></i></span>
-            <h3>Gói Pro</h3>
-            <p>Danh sách và việc con không giới hạn, việc lặp lại, lịch tuần, thống kê năng suất và chia sẻ danh sách với người khác.</p>
+            <span class="feature-icon" aria-hidden="true"><i class="bi bi-headset"></i></span>
+            <h3>Hỗ trợ trực tuyến</h3>
+            <p>Gặp vấn đề khi sử dụng, bạn gửi yêu cầu hỗ trợ ngay trên website và xem câu trả lời của quản trị viên.</p>
         </div>
     </div>
 </section>
 
-<section class="container section pt-0" aria-labelledby="steps-title">
+<section class="landing-pro" aria-labelledby="pro-title">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-lg-7">
+                <h2 class="section-title" id="pro-title">Làm được nhiều hơn với gói Pro</h2>
+                <div class="pro-feature-grid">
+                    <div class="pro-feature">
+                        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                        <div><h3>Việc lặp lại</h3><p>Việc hằng ngày, hằng tuần, hằng tháng tự tạo lần kế tiếp khi bạn đánh dấu xong.</p></div>
+                    </div>
+                    <div class="pro-feature">
+                        <i class="bi bi-calendar-week" aria-hidden="true"></i>
+                        <div><h3>Lịch theo tuần</h3><p>Mỗi ngày một cột, dễ lên kế hoạch chi tiết cho cả tuần.</p></div>
+                    </div>
+                    <div class="pro-feature">
+                        <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                        <div><h3>Thống kê năng suất</h3><p>Số việc làm xong mỗi tuần, tỉ lệ xong đúng hạn và danh sách còn nhiều việc.</p></div>
+                    </div>
+                    <div class="pro-feature">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <div><h3>Chia sẻ danh sách</h3><p>Mời tối đa @ShareHelper.MaxMembers người cùng xem và cập nhật một danh sách công việc.</p></div>
+                    </div>
+                </div>
+                <p class="pro-more"><i class="bi bi-infinity" aria-hidden="true"></i> Không giới hạn danh sách và việc con, yêu cầu hỗ trợ được trả lời trước.</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="trial-box">
+                    <span class="pro-badge">PRO</span>
+                    <h3>Dùng thử @ProBenefits.TrialDays ngày miễn phí</h3>
+                    <ul class="benefit-list">
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Mở ngay mọi tính năng Pro khi tạo tài khoản</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Không cần chuyển khoản hay nhập thẻ</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Hết hạn tự về gói miễn phí, dữ liệu giữ nguyên</li>
+                    </ul>
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-accent w-100">@trialText</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section" aria-labelledby="steps-title">
     <h2 class="section-title" id="steps-title">Bắt đầu trong 1 phút</h2>
     <ol class="steps-row">
-        <li><strong>Tạo tài khoản</strong>Chỉ cần họ tên, email, tên đăng nhập và mật khẩu.</li>
-        <li><strong>Thêm công việc</strong>Gõ tên rồi Enter ở ô thêm nhanh, hoặc mở form đầy đủ để đặt hạn và ưu tiên.</li>
-        <li><strong>Đánh dấu hoàn thành</strong>Bấm ô tròn bên trái mỗi công việc khi làm xong.</li>
+        <li><strong>Đăng ký dùng thử</strong>Chỉ cần họ tên, email, tên đăng nhập và mật khẩu. Tài khoản mới có ngay @ProBenefits.TrialDays ngày dùng Pro.</li>
+        <li><strong>Thêm công việc</strong>Gõ tên rồi Enter ở ô thêm nhanh, hoặc mở form đầy đủ để đặt hạn, ưu tiên và việc con.</li>
+        <li><strong>Theo dõi và hoàn thành</strong>Bấm ô tròn khi làm xong, xem tiến độ trên trang tổng quan và lịch.</li>
     </ol>
 </section>

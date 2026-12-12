@@ -102,7 +102,8 @@
 
 /* ---------- Trang chủ giới thiệu ---------- */
 .landing-hero {
-    padding: 4rem 0 3rem;
+    padding-top: 4rem;
+    padding-bottom: 3rem;
 }
 
 .landing-hero h1 {
@@ -244,6 +245,117 @@
 .steps-row strong {
     display: block;
     margin-bottom: .25rem;
+}
+
+.landing-trial {
+    display: flex;
+    gap: .5rem;
+    max-width: 34rem;
+    margin: 1rem 0 0;
+    font-size: .9375rem;
+    color: var(--tl-gray-600);
+}
+
+.landing-trial .bi {
+    color: var(--tl-navy);
+}
+
+/* Khối gói Pro trên trang chủ */
+.landing-pro {
+    padding: 3rem 0;
+    background: var(--tl-navy-tint);
+    border-top: 1px solid var(--tl-navy-tint-border);
+    border-bottom: 1px solid var(--tl-navy-tint-border);
+}
+
+.pro-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+}
+
+.pro-feature {
+    display: flex;
+    gap: .875rem;
+    min-width: 0;
+}
+
+.pro-feature > .bi {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--tl-radius-sm);
+    background: var(--tl-navy);
+    color: #fff;
+    font-size: 1.125rem;
+}
+
+.pro-feature h3 {
+    font-size: 1rem;
+    margin-bottom: .25rem;
+}
+
+.pro-feature p {
+    margin: 0;
+    font-size: .9375rem;
+    color: var(--tl-gray-700);
+}
+
+.pro-more {
+    display: flex;
+    gap: .5rem;
+    margin: 1.5rem 0 0;
+    font-weight: 500;
+}
+
+.pro-more .bi {
+    color: var(--tl-navy);
+}
+
+.trial-box {
+    padding: 1.75rem;
+    border: 1px solid var(--tl-navy-tint-border);
+    border-radius: var(--tl-radius);
+    background: #fff;
+}
+
+.trial-box h3 {
+    font-size: 1.375rem;
+    margin: .75rem 0 1rem;
+}
+
+@media (max-width: 575.98px) {
+    .pro-feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .trial-box {
+        padding: 1.25rem;
+    }
+}
+
+/* Quyền lợi dùng thử trên trang đăng ký */
+.trial-perks {
+    display: grid;
+    gap: .25rem;
+    padding: .75rem 1rem;
+    border-radius: var(--tl-radius-sm);
+    background: var(--tl-navy-tint);
+    list-style: none;
+    font-size: .875rem;
+}
+
+.trial-perks li {
+    display: flex;
+    gap: .375rem;
+    min-width: 0;
+}
+
+.trial-perks .bi {
+    color: var(--tl-success);
 }
 
 .page-head {

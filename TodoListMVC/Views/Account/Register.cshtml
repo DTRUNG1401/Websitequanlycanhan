@@ -1,13 +1,19 @@
 ﻿@model TodoListMVC.Models.ViewModels.RegisterViewModel
 @{
-    ViewBag.Title = "Đăng ký";
+    ViewBag.Title = "Đăng ký dùng thử";
     Layout = "~/Views/Shared/_PublicLayout.cshtml";
 }
 
 <div class="container auth-wrap">
     <main class="auth-card" aria-labelledby="register-title">
-        <h1 id="register-title">Tạo tài khoản</h1>
-        <p class="text-muted small mb-4">Miễn phí. Mỗi tài khoản có danh sách công việc riêng, người khác không xem được.</p>
+        <h1 id="register-title">Đăng ký dùng thử miễn phí</h1>
+        <p class="text-muted small mb-3">Dùng đầy đủ tính năng Pro trong @ProBenefits.TrialDays ngày, không cần thanh toán. Hết hạn dùng thử, tài khoản tự chuyển về gói miễn phí và dữ liệu vẫn giữ nguyên.</p>
+        <ul class="trial-perks mb-4">
+            <li><i class="bi bi-check2" aria-hidden="true"></i> Không giới hạn danh sách, việc con</li>
+            <li><i class="bi bi-check2" aria-hidden="true"></i> Việc lặp lại</li>
+            <li><i class="bi bi-check2" aria-hidden="true"></i> Lịch tuần và thống kê</li>
+            <li><i class="bi bi-check2" aria-hidden="true"></i> Chia sẻ danh sách</li>
+        </ul>
 
         @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { novalidate = "novalidate" }))
         {
@@ -40,7 +46,7 @@
                 @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", autocomplete = "new-password" })
                 @Html.ValidationMessageFor(m => m.ConfirmPassword)
             </div>
-            <button type="submit" class="btn btn-accent w-100">Đăng ký</button>
+            <button type="submit" class="btn btn-accent w-100">Đăng ký dùng thử @ProBenefits.TrialDays ngày miễn phí</button>
         }
 
         <p class="auth-switch mb-0">Đã có tài khoản? <a href="@Url.Action("Login")">Đăng nhập</a></p>
