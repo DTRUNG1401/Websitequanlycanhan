@@ -1,0 +1,44 @@
+﻿@model TodoListMVC.Models.ViewModels.PlanFormViewModel
+@{
+    ViewBag.Title = "Sửa gói";
+}
+
+<div class="toolbar">
+    <h2>@Model.PlanName <span class="header-note">(@Model.Months tháng)</span></h2>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">&lsaquo; Bảng giá gói</a>
+</div>
+
+@using (Html.BeginForm("Edit", "Plan", FormMethod.Post, new { novalidate = "novalidate" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.PlanId)
+    @Html.ValidationSummary(true, "")
+
+    <div class="card admin-card" style="max-width: 640px;">
+        <div class="card-body p-4">
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Price, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                @Html.TextBoxFor(m => m.Price, "{0:0}", new { @class = "form-control", type = "number", min = "0", max = "10000000", step = "1000", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.Price)
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Description, new { @class = "form-label" }) <span class="text-muted fw-normal small">(không bắt buộc)</span>
+                @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 3, maxlength = "500" })
+                @Html.ValidationMessageFor(m => m.Description)
+            </div>
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                @Html.LabelFor(m => m.IsActive, new { @class = "form-check-label" })
+                <div class="form-text">Bỏ chọn để ẩn gói khỏi trang Gói Pro của người dùng.</div>
+            </div>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

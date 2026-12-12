@@ -1,0 +1,55 @@
+﻿@model List<TodoListMVC.Models.ViewModels.AdminPlanRow>
+@{
+    ViewBag.Title = "Bảng giá gói Pro";
+}
+
+<div class="toolbar">
+    <h2>Bảng giá gói Pro</h2>
+    <a href="@Url.Action("Index", "Subscription")" class="btn btn-outline-secondary btn-sm">Đăng ký gói</a>
+</div>
+
+<div class="card admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover table-admin">
+            <thead>
+                <tr>
+                    <th scope="col">Gói</th>
+                    <th scope="col" class="num">Số tháng</th>
+                    <th scope="col" class="num">Giá</th>
+                    <th scope="col" class="num">Đang dùng</th>
+                    <th scope="col" class="num">Đã bán</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="actions">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="cell-title">@r.Plan.PlanName</div>
+                            <div class="cell-sub">@r.Plan.Description</div>
+                        </td>
+                        <td class="num">@r.Plan.Months</td>
+                        <td class="num text-nowrap">@DisplayHelper.FormatMoney(r.Plan.Price)</td>
+                        <td class="num">@r.ActiveCount</td>
+                        <td class="num">@r.TotalCount</td>
+                        <td class="text-nowrap">
+                            @if (r.Plan.IsActive)
+                            {
+                                <span class="status status-active">Đang mở bán</span>
+                            }
+                            else
+                            {
+                                <span class="status status-cancelled">Tạm ngừng</span>
+                            }
+                        </td>
+                        <td class="actions"><a href="@Url.Action("Edit", new { id = r.Plan.PlanId })" class="btn btn-outline-secondary btn-sm">Sửa</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p class="admin-hint">Đổi giá chỉ áp dụng cho lần đăng ký sau. Các đăng ký cũ vẫn giữ số tiền lúc đăng ký.</p>

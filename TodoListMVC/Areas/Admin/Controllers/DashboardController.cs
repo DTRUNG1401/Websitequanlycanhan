@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
+using TodoListMVC.Helpers;
 using TodoListMVC.Models;
 using TodoListMVC.Models.ViewModels;
 
@@ -57,7 +58,12 @@ namespace TodoListMVC.Areas.Admin.Controllers
                 Revenue = db.ShopOrders.Where(o => o.Status == OrderStatus.Delivered).Sum(o => (decimal?)o.TotalAmount) ?? 0,
                 ActiveProducts = db.Products.Count(p => p.IsActive && p.Stock > 0),
                 OutOfStockProducts = db.Products.Count(p => p.IsActive && p.Stock == 0),
-                NewestOrders = db.ShopOrders.Include(o => o.Account).OrderByDescending(o => o.OrderDate).ThenByDescending(o => o.OrderId).Take(5).ToList()
+                NewestOrders = db.ShopOrders.Include(o => o.Account).OrderByDescending(o => o.OrderDate).ThenByDescending(o => o.OrderId).Take(5).ToList(),
+                ProAccounts = db.Subscriptions.ActiveAt(now).Select(s => s.AccountId).Distinct().Count(),
+                PendingSubscriptions = db.Subscriptions.Count(s => s.Status == SubscriptionStatus.Pending),
+                ServiceRevenue = db.Subscriptions.Where(s => s.Status == SubscriptionStatus.Confirmed).Sum(s => (decimal?)s.Price) ?? 0,
+                WaitingTickets = db.SupportTickets.Count(t => t.Status == TicketStatus.Waiting),
+                PriorityTickets = db.SupportTickets.Count(t => t.Status == TicketStatus.Waiting && t.IsPriority)
             };
             return View(model);
         }

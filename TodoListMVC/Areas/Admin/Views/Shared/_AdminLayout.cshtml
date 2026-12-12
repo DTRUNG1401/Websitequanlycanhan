@@ -37,6 +37,10 @@
                         <div class="nav-label">Cửa hàng</div>
                         <a class="nav-link @(controllerName == "Product" ? "active" : "")" href="@Url.Action("Index", "Product", new { area = "Admin" })" aria-current="@(controllerName == "Product" ? "page" : null)">Sản phẩm</a>
                         <a class="nav-link @(controllerName == "Order" ? "active" : "")" href="@Url.Action("Index", "Order", new { area = "Admin" })" aria-current="@(controllerName == "Order" ? "page" : null)">Đơn hàng</a>
+                        <div class="nav-label">Dịch vụ</div>
+                        <a class="nav-link @(controllerName == "Subscription" ? "active" : "")" href="@Url.Action("Index", "Subscription", new { area = "Admin" })" aria-current="@(controllerName == "Subscription" ? "page" : null)">Đăng ký gói Pro</a>
+                        <a class="nav-link @(controllerName == "Plan" ? "active" : "")" href="@Url.Action("Index", "Plan", new { area = "Admin" })" aria-current="@(controllerName == "Plan" ? "page" : null)">Bảng giá gói</a>
+                        <a class="nav-link @(controllerName == "Support" ? "active" : "")" href="@Url.Action("Index", "Support", new { area = "Admin" })" aria-current="@(controllerName == "Support" ? "page" : null)">Yêu cầu hỗ trợ</a>
                         <div class="nav-label">Cá nhân</div>
                         <a class="nav-link" href="@Url.Action("Index", "Dashboard", new { area = "" })">Công việc của tôi</a>
                         <a class="nav-link" href="@Url.Action("ChangePassword", "Account", new { area = "" })">Đổi mật khẩu</a>

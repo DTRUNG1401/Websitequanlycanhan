@@ -1,0 +1,89 @@
+﻿@model TodoListMVC.Models.ViewModels.AdminTicketListViewModel
+@{
+    ViewBag.Title = "Yêu cầu hỗ trợ";
+    Func<string, int, string> listUrl = (st, pg) => Url.Action("Index", new { status = st, keyword = Model.Keyword, page = pg > 1 ? (int?)pg : null });
+}
+
+<nav aria-label="Lọc yêu cầu">
+    <ul class="status-tabs">
+        <li><a href="@listUrl(null, 1)" class="@(Model.Status == null ? "active" : "")" aria-current="@(Model.Status == null ? "page" : null)">Tất cả <span class="count">@Model.CountOf(null)</span></a></li>
+        @foreach (var st in TicketStatus.All)
+        {
+            bool on = Model.Status == st;
+            <li><a href="@listUrl(st, 1)" class="@(on ? "active" : "")" aria-current="@(on ? "page" : null)">@st <span class="count">@Model.CountOf(st)</span></a></li>
+        }
+    </ul>
+</nav>
+
+<div class="card admin-card">
+    <div class="card-header">
+        <span>Danh sách yêu cầu <span class="header-note">(@Model.Tickets.TotalItemCount)</span></span>
+    </div>
+
+    <form action="@Url.Action("Index")" method="get" class="admin-filter" role="search">
+        @if (Model.Status != null)
+        {
+            <input type="hidden" name="status" value="@Model.Status" />
+        }
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-5">
+                <label for="keyword" class="form-label">Tìm yêu cầu</label>
+                <input type="search" id="keyword" name="keyword" value="@Model.Keyword" class="form-control form-control-sm" placeholder="Mã yêu cầu, tiêu đề, tên đăng nhập" maxlength="100" />
+            </div>
+            <div class="col-md-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+                @if (Model.Keyword != null)
+                {
+                    <a href="@Url.Action("Index", new { status = Model.Status })" class="btn btn-outline-secondary btn-sm">Xóa tìm kiếm</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-admin">
+            <thead>
+                <tr>
+                    <th scope="col">Mã</th>
+                    <th scope="col">Tiêu đề</th>
+                    <th scope="col">Tài khoản</th>
+                    <th scope="col">Ngày gửi</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="actions">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Tickets.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không có yêu cầu nào phù hợp.</td></tr>
+                }
+                @foreach (var t in Model.Tickets)
+                {
+                    <tr>
+                        <td class="text-nowrap">
+                            <div class="cell-title">@DisplayHelper.TicketCode(t.TicketId)</div>
+                            @if (t.IsPriority)
+                            {
+                                <span class="pro-badge" title="Tài khoản Pro, trả lời trước">ƯU TIÊN</span>
+                            }
+                        </td>
+                        <td class="cell-truncate"><a href="@Url.Action("Details", new { id = t.TicketId })">@t.Subject</a></td>
+                        <td>
+                            <div>@t.Account.Username</div>
+                            <div class="cell-sub">@t.Account.FullName</div>
+                        </td>
+                        <td class="text-nowrap cell-sub">@DisplayHelper.FormatDateTime(t.CreatedDate)</td>
+                        <td class="text-nowrap"><span class="status @DisplayHelper.TicketStatusCss(t.Status)">@t.Status</span></td>
+                        <td class="actions"><a href="@Url.Action("Details", new { id = t.TicketId })" class="btn btn-outline-secondary btn-sm">@(t.Status == TicketStatus.Waiting ? "Trả lời" : "Xem")</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Tickets.PageCount > 1)
+    {
+        <div class="card-footer pb-3">
+            @Html.Partial("_Pager", new PagerModel(Model.Tickets.PageNumber, Model.Tickets.PageCount, pg => listUrl(Model.Status, pg)))
+        </div>
+    }
+</div>

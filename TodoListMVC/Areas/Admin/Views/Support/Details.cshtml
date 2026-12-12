@@ -1,0 +1,82 @@
+﻿@model TodoListMVC.Models.ViewModels.AdminTicketViewModel
+@{
+    var t = Model.Ticket;
+    string code = DisplayHelper.TicketCode(t.TicketId);
+    ViewBag.Title = "Yêu cầu " + code;
+}
+
+<div class="toolbar">
+    <h2>@code <span class="status @DisplayHelper.TicketStatusCss(t.Status)">@t.Status</span></h2>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">&lsaquo; Danh sách yêu cầu</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card admin-card">
+            <div class="card-header">
+                <span>@t.Subject</span>
+                @if (t.IsPriority)
+                {
+                    <span class="pro-badge">ƯU TIÊN</span>
+                }
+            </div>
+            <div class="card-body">
+                <p class="ticket-content">@t.Content</p>
+            </div>
+        </div>
+
+        <div class="card admin-card mt-4">
+            <div class="card-header"><span>@(t.ReplyDate.HasValue ? "Câu trả lời (" + DisplayHelper.FormatDateTime(t.ReplyDate.Value) + ")" : "Trả lời")</span></div>
+            <div class="card-body">
+                @if (t.Status == TicketStatus.Closed)
+                {
+                    if (!string.IsNullOrEmpty(t.Reply))
+                    {
+                        <p class="ticket-content">@t.Reply</p>
+                    }
+                    <p class="text-muted mb-0">Yêu cầu đã đóng.</p>
+                }
+                else
+                {
+                    using (Html.BeginForm("Reply", "Support", new { id = t.TicketId }, FormMethod.Post, new { novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "")
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Reply, new { @class = "form-label" })
+                            @Html.TextAreaFor(m => m.Reply, new { @class = "form-control", rows = 6, maxlength = "2000" })
+                            @Html.ValidationMessageFor(m => m.Reply)
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">@(string.IsNullOrEmpty(t.Reply) ? "Gửi trả lời" : "Cập nhật câu trả lời")</button>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card admin-card">
+            <div class="card-header"><span>Thông tin</span></div>
+            <div class="card-body">
+                <dl class="detail-list detail-list-sm">
+                    <div><dt>Tài khoản</dt><dd>@t.Account.Username</dd></div>
+                    <div><dt>Họ tên</dt><dd>@t.Account.FullName</dd></div>
+                    <div><dt>Email</dt><dd>@t.Account.Email</dd></div>
+                    <div><dt>Ngày gửi</dt><dd>@DisplayHelper.FormatDateTime(t.CreatedDate)</dd></div>
+                    <div><dt>Ưu tiên</dt><dd>@(t.IsPriority ? "Có (tài khoản Pro)" : "Không")</dd></div>
+                </dl>
+                @if (t.Status != TicketStatus.Closed)
+                {
+                    using (Html.BeginForm("Close", "Support", new { id = t.TicketId }, FormMethod.Post, new { data_confirm = "Đóng yêu cầu " + code + "?" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-secondary btn-sm mt-3">Đóng yêu cầu</button>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

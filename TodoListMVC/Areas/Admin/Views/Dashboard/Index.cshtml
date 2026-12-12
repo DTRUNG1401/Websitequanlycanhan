@@ -76,6 +76,42 @@
     </div>
 </div>
 
+<div class="toolbar">
+    <h2>Dịch vụ</h2>
+    <a href="@Url.Action("Index", "Subscription", new { filter = SubscriptionFilters.Pending })" class="btn btn-outline-secondary btn-sm">Xác nhận đăng ký gói</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Tài khoản Pro</div>
+            <div class="stat-value">@Model.ProAccounts</div>
+            <div class="stat-note">Đang trong thời hạn gói</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Đăng ký chờ xác nhận</div>
+            <div class="stat-value">@Model.PendingSubscriptions</div>
+            <div class="stat-note"><a href="@Url.Action("Index", "Subscription", new { filter = SubscriptionFilters.Pending })">Kiểm tra tiền và xác nhận</a></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Doanh thu gói Pro</div>
+            <div class="stat-value">@DisplayHelper.FormatMoney(Model.ServiceRevenue)</div>
+            <div class="stat-note">Tính trên các đăng ký đã xác nhận</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-box">
+            <div class="stat-label">Yêu cầu chờ trả lời</div>
+            <div class="stat-value">@Model.WaitingTickets</div>
+            <div class="stat-note"><a href="@Url.Action("Index", "Support", new { status = TicketStatus.Waiting })">@Model.PriorityTickets yêu cầu ưu tiên</a></div>
+        </div>
+    </div>
+</div>
+
 <div class="row g-4">
     <div class="col-xxl-7">
         <div class="card admin-card">

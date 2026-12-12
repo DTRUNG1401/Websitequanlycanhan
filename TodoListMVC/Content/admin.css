@@ -524,3 +524,20 @@
 .legend span.is-done::before {
     background: var(--tl-success);
 }
+
+/* ---------- Dịch vụ: gói Pro, hỗ trợ ---------- */
+.admin-hint {
+    margin: .75rem 0 0;
+    color: var(--tl-gray-600);
+    font-size: .8125rem;
+}
+
+.admin-card > .card-header .pro-badge {
+    margin-left: .5rem;
+}
+
+.ticket-content {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
