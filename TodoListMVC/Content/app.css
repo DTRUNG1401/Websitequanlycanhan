@@ -124,12 +124,6 @@
     margin-top: 1.5rem;
 }
 
-.landing-note {
-    margin-top: 1rem;
-    font-size: .875rem;
-    color: var(--tl-gray-600);
-}
-
 .demo-board {
     border: 1px solid var(--tl-gray-200);
     border-radius: var(--tl-radius);
@@ -340,23 +334,6 @@
     border-top: 1px solid var(--tl-gray-200);
     font-size: .9375rem;
     text-align: center;
-}
-
-.demo-accounts {
-    margin-top: 1rem;
-    padding: .75rem 1rem;
-    border-radius: var(--tl-radius-sm);
-    background: var(--tl-gray-50);
-    font-size: .875rem;
-    color: var(--tl-gray-700);
-}
-
-.demo-accounts code {
-    color: var(--tl-ink);
-    background: #fff;
-    border: 1px solid var(--tl-gray-200);
-    border-radius: 4px;
-    padding: 0 4px;
 }
 
 /* ---------- Trang lỗi ---------- */
@@ -2134,7 +2111,7 @@ a.cal-date:hover {
 }
 
 .bank-info {
-    margin: 0 0 .5rem;
+    margin: 0 0 1rem;
     padding: .75rem 1rem;
     border: 1px dashed var(--tl-gray-300);
     border-radius: var(--tl-radius-sm);
@@ -2162,12 +2139,6 @@ a.cal-date:hover {
 .bank-note {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-}
-
-.bank-sample {
-    margin-bottom: 1rem;
-    color: var(--tl-gray-500);
-    font-size: .8125rem;
 }
 
 .plan-now.is-pro {
