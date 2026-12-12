@@ -25,7 +25,9 @@ namespace TodoListMVC.Controllers
             var counts = products.GroupBy(p => p.ProductTypeId)
                 .Select(g => new { TypeId = g.Key, Count = g.Count() })
                 .ToDictionary(x => x.TypeId, x => x.Count);
-            var types = db.ProductTypes.OrderBy(t => t.ProductTypeId).ToList()
+            // Chỉ hiện tab của loại đang có sản phẩm bán, loại mới thêm chưa có sản phẩm thì ẩn
+            var types = db.ProductTypes.Where(t => t.Products.Any(p => p.IsActive))
+                .OrderBy(t => t.ProductTypeId).ToList()
                 .Select(t => new ProductTypeTab
                 {
                     ProductTypeId = t.ProductTypeId,

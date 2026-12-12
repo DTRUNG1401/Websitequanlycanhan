@@ -16,6 +16,7 @@
                     @Html.LabelFor(m => m.ProductTypeId, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
                     @Html.DropDownListFor(m => m.ProductTypeId, (SelectList)ViewBag.Types, "Chọn loại sản phẩm", new { @class = "form-select" })
                     @Html.ValidationMessageFor(m => m.ProductTypeId)
+                    <div class="form-text">Chưa có loại phù hợp? <a href="@Url.Action("Create", "ProductType")">Thêm loại sản phẩm</a></div>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-sm-6">
