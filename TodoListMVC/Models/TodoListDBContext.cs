@@ -20,6 +20,10 @@ namespace TodoListMVC.Models
         public virtual DbSet<Category> Categories { get; set; }
         public virtual DbSet<TodoItem> TodoItems { get; set; }
         public virtual DbSet<SubTask> SubTasks { get; set; }
+        public virtual DbSet<ProductType> ProductTypes { get; set; }
+        public virtual DbSet<Product> Products { get; set; }
+        public virtual DbSet<ShopOrder> ShopOrders { get; set; }
+        public virtual DbSet<OrderDetail> OrderDetails { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -47,6 +51,37 @@ namespace TodoListMVC.Models
             modelBuilder.Entity<Account>().Property(a => a.Password).IsUnicode(false);
             modelBuilder.Entity<Account>().Property(a => a.Salt).IsUnicode(false);
             modelBuilder.Entity<Category>().Property(c => c.Color).IsUnicode(false);
+            modelBuilder.Entity<ShopOrder>().Property(o => o.Phone).IsUnicode(false);
+
+            // Cửa hàng
+            modelBuilder.Entity<ProductType>()
+                .HasMany(t => t.Products)
+                .WithRequired(p => p.ProductType)
+                .HasForeignKey(p => p.ProductTypeId)
+                .WillCascadeOnDelete(false);
+
+            modelBuilder.Entity<Account>()
+                .HasMany(a => a.ShopOrders)
+                .WithRequired(o => o.Account)
+                .HasForeignKey(o => o.AccountId)
+                .WillCascadeOnDelete(true);
+
+            modelBuilder.Entity<ShopOrder>()
+                .HasMany(o => o.OrderDetails)
+                .WithRequired(d => d.ShopOrder)
+                .HasForeignKey(d => d.OrderId)
+                .WillCascadeOnDelete(true);
+
+            modelBuilder.Entity<Product>()
+                .HasMany(p => p.OrderDetails)
+                .WithRequired(d => d.Product)
+                .HasForeignKey(d => d.ProductId)
+                .WillCascadeOnDelete(false);
+
+            // Tiền VND không có phần lẻ: DECIMAL(18,0)
+            modelBuilder.Entity<Product>().Property(p => p.Price).HasPrecision(18, 0);
+            modelBuilder.Entity<ShopOrder>().Property(o => o.TotalAmount).HasPrecision(18, 0);
+            modelBuilder.Entity<OrderDetail>().Property(d => d.UnitPrice).HasPrecision(18, 0);
         }
     }
 }

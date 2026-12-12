@@ -19,6 +19,35 @@
         public static readonly string[] All = { High, Medium, Low };
     }
 
+    public static class OrderStatus
+    {
+        public const string Pending = "Chờ xác nhận";
+        public const string Shipping = "Đang giao";
+        public const string Delivered = "Đã giao";
+        public const string Cancelled = "Đã hủy";
+
+        public static readonly string[] All = { Pending, Shipping, Delivered, Cancelled };
+
+        // Trạng thái tiếp theo được phép chuyển tới (dùng cho trang quản trị)
+        public static string[] NextOf(string status)
+        {
+            switch (status)
+            {
+                case Pending: return new[] { Shipping, Cancelled };
+                case Shipping: return new[] { Delivered, Cancelled };
+                default: return new string[0];
+            }
+        }
+    }
+
+    public static class PaymentMethods
+    {
+        public const string Cod = "Thanh toán khi nhận hàng";
+        public const string BankTransfer = "Chuyển khoản ngân hàng";
+
+        public static readonly string[] All = { Cod, BankTransfer };
+    }
+
     public static class CategoryColors
     {
         public static readonly string[][] All =

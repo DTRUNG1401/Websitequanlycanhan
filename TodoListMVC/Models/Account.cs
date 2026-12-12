@@ -11,6 +11,7 @@ namespace TodoListMVC.Models
         public Account()
         {
             Categories = new HashSet<Category>();
+            ShopOrders = new HashSet<ShopOrder>();
         }
 
         [Key]
@@ -52,5 +53,8 @@ namespace TodoListMVC.Models
 
         // Một tài khoản có nhiều danh sách công việc
         public virtual ICollection<Category> Categories { get; set; }
+
+        // Một tài khoản có nhiều đơn hàng
+        public virtual ICollection<ShopOrder> ShopOrders { get; set; }
     }
 }
