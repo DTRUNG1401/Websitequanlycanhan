@@ -5,9 +5,11 @@
 
 - **Người dùng** (đăng ký tài khoản riêng): tạo danh sách công việc theo chủ đề, thêm / sửa / xóa công việc với hạn hoàn thành,
   mức ưu tiên, trạng thái, việc con; đánh dấu hoàn thành bằng một cú bấm; lọc Hôm nay / 7 ngày tới / Quá hạn / Đã xong,
-  tìm kiếm, sắp xếp, phân trang; trang tổng quan, lịch tháng, xuất Excel; sửa thông tin cá nhân, đổi mật khẩu.
+  tìm kiếm, sắp xếp, phân trang; trang tổng quan, lịch tháng, xuất Excel; sửa thông tin cá nhân, đổi mật khẩu;
+  **mua dụng cụ lập kế hoạch** ở cửa hàng (sổ, giấy note, bút, lịch...): giỏ hàng, đặt hàng, theo dõi và hủy đơn.
 - **Quản trị viên** (Area `Admin`): số liệu toàn hệ thống, quản lý tài khoản (khóa / mở khóa, cấp / bỏ quyền quản trị,
-  đặt lại mật khẩu, xóa). Quản trị viên **không xem được nội dung công việc** của người dùng.
+  đặt lại mật khẩu, xóa), **quản lý sản phẩm** (thêm / sửa / tải ảnh / ngừng bán) và **đơn hàng** (giao hàng, hủy đơn).
+  Quản trị viên **không xem được nội dung công việc** của người dùng.
 
 > Phiên bản trước của repo là đề tài "Website cho thuê nhà" (RentHouseMVC) – đã được thay bằng đề tài đúng này.
 > Mã nguồn cũ vẫn nằm trong lịch sử Git (commit `3784965`) nếu cần xem lại.
@@ -42,18 +44,22 @@ Database/
 TodoListMVC/
   App_Start/                      <- RouteConfig, FilterConfig (đăng ký 2 filter toàn cục)
   App_GlobalResources/            <- thông báo lỗi kiểu dữ liệu bằng tiếng Việt
-  Areas/Admin/                    <- trang quản trị (Dashboard, Account, _AdminLayout)
-  Content/                        <- bootstrap, bootstrap-icons, theme.css, app.css, admin.css, fonts, favicon
-  Controllers/                    <- Home, Account, Dashboard, Todo, Category, Error (+ AppController lớp cha)
+  Areas/Admin/                    <- trang quản trị (Dashboard, Account, Product, Order, _AdminLayout)
+  Content/                        <- bootstrap, bootstrap-icons, theme.css, app.css, admin.css, fonts, favicon,
+                                     images/products (ảnh sản phẩm mẫu)
+  Controllers/                    <- Home, Account, Dashboard, Todo, Category, Shop, Cart, Order, Error (+ AppController lớp cha)
   Filters/                        <- LoginRequiredAttribute (bắt đăng nhập), AdminOnlyAttribute (phân quyền Admin)
   Helpers/                        <- PasswordHelper (SHA256 + salt), PagedList (phân trang tự viết),
                                      TodoQuery (lọc / sắp xếp), DisplayHelper (định dạng ngày, hạn),
-                                     AttemptLimiter (khóa đăng nhập), ExcelExporter (xuất .xlsx)...
-  Models/                         <- Account, Category, TodoItem, SubTask, TodoListDBContext
+                                     AttemptLimiter (khóa đăng nhập), ExcelExporter (xuất .xlsx),
+                                     ShoppingCart (giỏ hàng trong Session), ShopQuery, ImageUpload, OrderHelper...
+  Models/                         <- Account, Category, TodoItem, SubTask, ProductType, Product, ShopOrder, OrderDetail,
+                                     TodoListDBContext
     ViewModels/                   <- các lớp dữ liệu cho View / form
     TodoListClassDiagram.cd       <- Class Diagram của Visual Studio
   Scripts/                        <- jquery, bootstrap.bundle, validation, app.js
-  Views/                          <- Home, Account, Dashboard, Todo, Category, Error, Shared (_Layout, _PublicLayout, partial)
+  Views/                          <- Home, Account, Dashboard, Todo, Category, Shop, Cart, Order, Error,
+                                     Shared (_Layout, _PublicLayout, partial)
   Global.asax, Web.config, packages.config, TodoListMVC.csproj
 ```
 
@@ -83,8 +89,9 @@ TodoListMVC/
 ### Bước 4 – Tạo database bằng script SQL
 1. Mở **SSMS** → *Server name*: `.\SQLEXPRESS` → *Authentication*: **Windows Authentication** → **Connect**.
 2. Menu **File → Open → File...** → chọn `Database\TodoListDB.sql`.
-3. Bấm **Execute** (F5). Script sẽ xóa database `TodoListDB` cũ (nếu có), tạo lại 4 bảng và thêm dữ liệu mẫu.
-4. Cuối script có bảng kiểm tra: `Account 3`, `Category 7`, `TodoItem 19`, `SubTask 17` là thành công.
+3. Bấm **Execute** (F5). Script sẽ xóa database `TodoListDB` cũ (nếu có), tạo lại 8 bảng và thêm dữ liệu mẫu.
+4. Cuối script có bảng kiểm tra: `Account 3`, `Category 7`, `TodoItem 19`, `SubTask 17`, `ProductType 3`, `Product 9`,
+   `ShopOrder 2`, `OrderDetail 4` là thành công.
 
 > Hạn của các công việc mẫu được tính theo **ngày chạy script** (có việc quá hạn, việc hôm nay, việc sắp tới).
 > Muốn dữ liệu mẫu "mới" lại cho đúng ngày thì chạy lại script.
@@ -114,7 +121,7 @@ Nếu ở Bước 4 bạn kết nối SSMS bằng tên server khác thì sửa p
 ### Bước 7 – Đăng nhập
 | Vai trò | Tên đăng nhập | Mật khẩu | Ghi chú |
 |---|---|---|---|
-| Người dùng có sẵn dữ liệu mẫu | `demo` | `123456` | 4 danh sách, 15 công việc |
+| Người dùng có sẵn dữ liệu mẫu | `demo` | `123456` | 4 danh sách, 15 công việc, 2 đơn hàng |
 | Quản trị viên | `admin` | `123456` | Vào trang quản trị: menu tên người dùng → **Trang quản trị**, hoặc `http://localhost:50790/Admin` |
 | Người dùng đang bị khóa | `lan` | `123456` | Đăng nhập sẽ bị từ chối – dùng để thử chức năng khóa / mở khóa |
 
@@ -151,11 +158,20 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 5. **Danh sách** (`/Category`): thẻ từng danh sách với màu, số việc, số việc quá hạn, % hoàn thành; tạo / sửa (tên + chọn 1 trong 8 màu) / xóa. Khi xóa chọn **chuyển công việc sang danh sách khác** hoặc **xóa luôn**; không xóa được danh sách cuối cùng.
 6. **Lịch** (`/Todo/Calendar`): lịch tháng bắt đầu từ thứ 2, mỗi ngày hiện tối đa 3 công việc (màu theo danh sách), bấm ngày để xem tất cả việc của ngày đó; trên điện thoại hiện dạng danh sách theo ngày.
 7. **Thông tin cá nhân** (`/Account/Profile`): sửa họ tên, email (không trùng); số liệu hoạt động. **Đổi mật khẩu**.
-8. Menu trái: Tổng quan, Hôm nay, 7 ngày tới, Quá hạn (kèm số việc), Tất cả, Lịch, Đã hoàn thành, các danh sách (kèm số việc chưa xong). Ô tìm kiếm trên thanh đầu trang; phím tắt **N** để nhảy vào ô thêm nhanh.
+8. Menu trái: Tổng quan, Hôm nay, 7 ngày tới, Quá hạn (kèm số việc), Tất cả, Lịch, Đã hoàn thành, các danh sách (kèm số việc chưa xong), nhóm Cửa hàng (kèm số sản phẩm trong giỏ). Ô tìm kiếm và nút giỏ hàng trên thanh đầu trang; phím tắt **N** để nhảy vào ô thêm nhanh.
+
+**Cửa hàng** (phải đăng nhập)
+1. **Cửa hàng** (`/Shop`): lưới sản phẩm có ảnh, giá, số lượng còn; tab theo loại (Sổ và giấy ghi chú / Bút và dụng cụ / Lịch và bảng kế hoạch), tìm theo tên hoặc mô tả, sắp xếp mới nhất / giá tăng / giá giảm / tên, phân trang 8 sản phẩm; sản phẩm hết hàng xếp cuối và không thêm vào giỏ được.
+2. **Chi tiết sản phẩm** (`/Shop/Details/{id}`): ảnh lớn, mô tả, chọn số lượng, nút **Thêm vào giỏ** và **Mua ngay**; sản phẩm cùng loại.
+3. **Giỏ hàng** (`/Cart`): lưu trong Session; đổi số lượng (không vượt tồn kho, tối đa 99), bỏ từng món, xóa hết; mỗi lần mở giỏ đều đối chiếu lại với database (bỏ món ngừng bán / hết hàng, giảm số lượng, báo giá mới).
+4. **Đặt hàng** (`/Order/Checkout`): nhập người nhận, số điện thoại, địa chỉ, ghi chú; chọn **Thanh toán khi nhận hàng** hoặc **Chuyển khoản ngân hàng**; thông tin của đơn trước được điền sẵn. Khi đặt, giá lấy từ database và trừ tồn kho.
+5. **Đơn hàng của tôi** (`/Order`): tab theo trạng thái Chờ xác nhận / Đang giao / Đã giao / Đã hủy; trang chi tiết có thanh tiến trình đơn hàng; **hủy đơn** khi còn Chờ xác nhận (trả lại số lượng vào kho).
 
 **Quản trị viên** (`/Admin`)
-1. Tổng quan hệ thống: số tài khoản, số tài khoản bị khóa, số công việc, tỉ lệ hoàn thành, hoạt động 7 ngày (số việc tạo / hoàn thành mỗi ngày), tài khoản mới nhất.
+1. Tổng quan hệ thống: số tài khoản, số tài khoản bị khóa, số công việc, tỉ lệ hoàn thành, hoạt động 7 ngày (số việc tạo / hoàn thành mỗi ngày), tài khoản mới nhất; số liệu cửa hàng (đơn chờ xác nhận, đang giao, doanh thu từ đơn đã giao, sản phẩm đang bán / hết hàng) và đơn hàng mới nhất.
 2. Tài khoản người dùng: tìm theo tên đăng nhập / họ tên / email, lọc Bị khóa / Quản trị viên, phân trang; **khóa / mở khóa**, **cấp / bỏ quyền quản trị**, **đặt lại mật khẩu** (hiện mật khẩu tạm 8 ký tự), **xóa tài khoản** (xóa luôn dữ liệu của tài khoản). Không thao tác được trên chính mình; phải bỏ quyền quản trị trước khi khóa / xóa.
+3. Sản phẩm (`/Admin/Product`): tìm, lọc theo loại, tab Đang bán / Hết hàng / Ngừng bán, số lượng đã bán; **thêm / sửa** (tên, loại, giá, tồn kho, mô tả, tải ảnh .jpg/.png/.gif/.webp tối đa 2 MB), **ngừng bán / mở bán lại**, **xóa** (sản phẩm đã có trong đơn hàng chỉ chuyển sang ngừng bán).
+4. Đơn hàng (`/Admin/Order`): tab theo trạng thái, tìm theo mã đơn (VD `DH00002`), người nhận, số điện thoại, tài khoản; trang chi tiết chuyển trạng thái theo đúng thứ tự Chờ xác nhận → Đang giao → Đã giao, hoặc **hủy đơn** (trả lại kho).
 
 ---
 
@@ -171,6 +187,8 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 - Mọi truy vấn đi qua Entity Framework (LINQ, có tham số), **không ghép chuỗi SQL**; không dùng `Html.Raw` (ghi chú giữ xuống dòng bằng CSS `white-space: pre-line`).
 - Chống Open Redirect với `Url.IsLocalUrl`; cookie `HttpOnly`; ẩn header phiên bản; `X-Frame-Options`, `X-Content-Type-Options`; trang lỗi 404 / 500 thân thiện.
 - File Excel ghi chữ dạng *inline string* nên Excel không chạy chuỗi người dùng nhập dạng công thức (`=...`).
+- **Cửa hàng**: giỏ hàng chỉ lưu mã sản phẩm và số lượng; khi đặt hàng, **giá lấy lại từ database** (không tin giá gửi từ trình duyệt), kiểm tra sản phẩm còn bán và đủ tồn kho; `CHECK (Stock >= 0)` chặn bán quá số lượng nếu hai người cùng mua món cuối. Đơn hàng chỉ xem / hủy được qua `MyOrders` (đơn của chính mình).
+- **Tải ảnh sản phẩm**: chỉ nhận đuôi ảnh, kiểm tra vài byte đầu của file (JPEG / PNG / GIF / WEBP), tối đa 2 MB, lưu với tên ngẫu nhiên (GUID) trong `Content/uploads/products/`.
 
 ---
 
@@ -180,6 +198,9 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 |---|---|---|
 | Kiểu EF | Database First viết tay (không EDMX, không Migrations) | Code entity rõ ràng, dễ chụp hình báo cáo. `Database.SetInitializer<TodoListDBContext>(null)` đặt trong static constructor của DbContext. |
 | Bảng | `Account`, `Category` (danh sách), `TodoItem` (công việc), `SubTask` (việc con) | Quan hệ một chuỗi Account 1–n Category 1–n TodoItem 1–n SubTask, đều `ON DELETE CASCADE` nên xóa tài khoản / danh sách / công việc là xóa sạch dữ liệu con, không có nhiều đường cascade. |
+| Cửa hàng | 4 bảng `ProductType` 1–n `Product`, `Account` 1–n `ShopOrder` 1–n `OrderDetail` n–1 `Product` | Xóa tài khoản thì xóa luôn đơn hàng (CASCADE); sản phẩm / loại sản phẩm **không** cascade để không làm mất lịch sử đơn hàng. `OrderDetail.UnitPrice` lưu giá lúc mua nên đổi giá sau này không làm sai đơn cũ. |
+| Giỏ hàng | Lưu trong Session (`Helpers/ShoppingCart.cs`), không tạo bảng | Giỏ hàng chỉ là tạm thời; mỗi lần mở giỏ và lúc đặt hàng đều đối chiếu lại với database. |
+| Trạng thái đơn hàng | Chờ xác nhận → Đang giao → Đã giao; Đã hủy (từ hai trạng thái đầu) — `OrderStatus.NextOf` | Không cho nhảy bước hoặc quay lại; hủy đơn thì trả lại tồn kho. Người dùng chỉ tự hủy được khi đơn còn Chờ xác nhận. |
 | Công việc thuộc tài khoản nào | Qua danh sách (`TodoItem.CategoryId` → `Category.AccountId`) | Mọi công việc bắt buộc thuộc một danh sách; không cần lưu trùng `AccountId` ở công việc. Đăng ký tài khoản tự tạo danh sách "Việc chung". |
 | Xóa danh sách | Chọn chuyển công việc sang danh sách khác (gói trong 1 giao tác) hoặc xóa luôn; không xóa được danh sách cuối cùng | Không mất dữ liệu ngoài ý muốn; luôn có chỗ cho ô thêm nhanh. |
 | Hạn hoàn thành | `DueDate` cho phép NULL; form có ngày + giờ, không chọn giờ thì lưu 23:59 và hiện "cả ngày" | Việc không có hạn vẫn được; việc "trong ngày" không cần chọn giờ. |
@@ -198,12 +219,13 @@ Khi chạy trên máy cá nhân (localhost), trang lỗi 500 hiển thị thêm 
 
 ## 8. Kiểm tra trước khi đẩy lên GitHub
 Project được viết trên Linux (không có Visual Studio/MSBuild cho .NET Framework), nên đã kiểm tra bằng các bước tự động:
-- Biên dịch **toàn bộ code C# và cả 35 file view Razor** (sinh code bằng chính Razor 3 của MVC 5) trên reference assemblies .NET Framework 4.8 với đúng các DLL NuGet: **0 lỗi, 0 cảnh báo**.
+- Biên dịch **toàn bộ code C# và cả 47 file view Razor** (sinh code bằng chính Razor 3 của MVC 5) trên reference assemblies .NET Framework 4.8 với đúng các DLL NuGet: **0 lỗi, 0 cảnh báo**.
 - Phân tích cú pháp script SQL bằng T-SQL ScriptDom của Microsoft: 0 lỗi; số giá trị trong mọi lệnh INSERT khớp số cột.
-- Cho Entity Framework 6.4.4 tự dựng mô hình từ `TodoListDBContext` rồi so khớp với script: tên 4 bảng, tên / kiểu / độ dài / NULL của từng cột, 3 khóa ngoại và `ON DELETE CASCADE` **khớp hoàn toàn**; 36 truy vấn LINQ (6 tab × 4 cách sắp xếp, tổng quan, lịch, thống kê quản trị...) dịch được sang SQL có tham số.
-- Chạy thử: mật khẩu `123456` của 3 tài khoản mẫu kiểm tra đúng với salt trong script; hàm hiển thị hạn, ghép ngày + giờ, cập nhật ngày hoàn thành cho kết quả đúng.
+- Cho Entity Framework 6.4.4 tự dựng mô hình từ `TodoListDBContext` rồi so khớp với script: tên 8 bảng, tên / kiểu / độ dài / NULL / decimal(18,0) của từng cột, 7 khóa ngoại và `ON DELETE CASCADE` **khớp hoàn toàn**; 53 truy vấn LINQ (6 tab × 4 cách sắp xếp, tổng quan, lịch, thống kê quản trị, cửa hàng, giỏ hàng, đơn hàng...) dịch được sang SQL có tham số.
+- Chạy thử: mật khẩu `123456` của 3 tài khoản mẫu kiểm tra đúng với salt trong script; hàm hiển thị hạn, ghép ngày + giờ, cập nhật ngày hoàn thành cho kết quả đúng; giỏ hàng cộng dồn / giới hạn số lượng, đối chiếu giá và tồn kho, hủy đơn trả lại kho cho kết quả đúng.
 - Chụp các trang ở bề rộng 375px, 768px, 1280px trên bản xem trước dựng từ đúng CSS và markup của các view, thử đăng nhập, thêm nhanh, đánh dấu hoàn thành, việc con, lịch, khóa tài khoản: không lỗi JavaScript, không trang nào cuộn ngang.
-- Rà toàn bộ 154 liên kết `Url.Action` / `Html.BeginForm` / `RedirectToAction` đều trỏ tới action có thật; mọi action POST có `[ValidateAntiForgeryToken]`; mọi file đều có trong `.csproj`.
+- Chụp các trang cửa hàng, giỏ hàng, đặt hàng, đơn hàng, quản trị sản phẩm / đơn hàng ở 375px và 1280px: không trang nào cuộn ngang.
+- Rà toàn bộ 234 liên kết `Url.Action` / `Html.BeginForm` / `RedirectToAction` đều trỏ tới action có thật; mọi action POST có `[ValidateAntiForgeryToken]`; mọi file đều có trong `.csproj`.
 
 Do không chạy được IIS Express + SQL Server trên Linux, bạn hãy chạy thử theo **Bước 6** trên Windows; nếu gặp lỗi xem mục 4.
 
