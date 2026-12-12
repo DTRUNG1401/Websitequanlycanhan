@@ -34,6 +34,9 @@
                         <a class="nav-link @(controllerName == "Dashboard" ? "active" : "")" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })" aria-current="@(controllerName == "Dashboard" ? "page" : null)">Tổng quan</a>
                         <div class="nav-label">Quản lý</div>
                         <a class="nav-link @(controllerName == "Account" ? "active" : "")" href="@Url.Action("Index", "Account", new { area = "Admin" })" aria-current="@(controllerName == "Account" ? "page" : null)">Tài khoản người dùng</a>
+                        <div class="nav-label">Cửa hàng</div>
+                        <a class="nav-link @(controllerName == "Product" ? "active" : "")" href="@Url.Action("Index", "Product", new { area = "Admin" })" aria-current="@(controllerName == "Product" ? "page" : null)">Sản phẩm</a>
+                        <a class="nav-link @(controllerName == "Order" ? "active" : "")" href="@Url.Action("Index", "Order", new { area = "Admin" })" aria-current="@(controllerName == "Order" ? "page" : null)">Đơn hàng</a>
                         <div class="nav-label">Cá nhân</div>
                         <a class="nav-link" href="@Url.Action("Index", "Dashboard", new { area = "" })">Công việc của tôi</a>
                         <a class="nav-link" href="@Url.Action("ChangePassword", "Account", new { area = "" })">Đổi mật khẩu</a>

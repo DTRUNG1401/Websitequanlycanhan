@@ -1,0 +1,17 @@
+﻿@model TodoListMVC.Models.ViewModels.ProductFormViewModel
+@{
+    ViewBag.Title = "Thêm sản phẩm";
+}
+
+@using (Html.BeginForm("Create", "Product", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.Partial("_ProductForm", Model)
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Thêm sản phẩm</button>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+}
+
+@section scripts {
+    @Html.Partial("_ValidationScriptsPartial")
+}

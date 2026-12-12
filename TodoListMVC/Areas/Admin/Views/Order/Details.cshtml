@@ -1,0 +1,95 @@
+﻿@model TodoListMVC.Models.ShopOrder
+@{
+    string code = DisplayHelper.OrderCode(Model.OrderId);
+    ViewBag.Title = "Đơn hàng " + code;
+    string[] next = OrderStatus.NextOf(Model.Status);
+}
+
+<div class="toolbar">
+    <h2>@code <span class="status @DisplayHelper.OrderStatusCss(Model.Status)">@Model.Status</span></h2>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">&lsaquo; Danh sách đơn hàng</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card admin-card">
+            <div class="card-header"><span>Sản phẩm</span></div>
+            <div class="table-responsive">
+                <table class="table table-admin">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sản phẩm</th>
+                            <th scope="col" class="num">Đơn giá</th>
+                            <th scope="col" class="num">SL</th>
+                            <th scope="col" class="num">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.OrderDetails.OrderBy(x => x.OrderDetailId))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@Url.Content(DisplayHelper.ProductImage(d.Product.ImageFile))" alt="" width="56" height="42" class="product-thumb-sm" />
+                                        <a href="@Url.Action("Edit", "Product", new { id = d.ProductId })">@d.Product.ProductName</a>
+                                    </div>
+                                </td>
+                                <td class="num text-nowrap">@DisplayHelper.FormatMoney(d.UnitPrice)</td>
+                                <td class="num">@d.Quantity</td>
+                                <td class="num text-nowrap">@DisplayHelper.FormatMoney(d.LineTotal)</td>
+                            </tr>
+                        }
+                        <tr>
+                            <th scope="row" colspan="3" class="text-end">Tổng cộng</th>
+                            <td class="num text-nowrap fw-bold">@DisplayHelper.FormatMoney(Model.TotalAmount)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card admin-card">
+            <div class="card-header"><span>Xử lý đơn hàng</span></div>
+            <div class="card-body">
+                @if (next.Length == 0)
+                {
+                    <p class="text-muted mb-0">Đơn hàng đã @Model.Status.ToLower(), không cần xử lý thêm.</p>
+                }
+                else
+                {
+                    <p class="small text-muted">Trạng thái hiện tại: <strong>@Model.Status</strong>. Chọn bước tiếp theo:</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var st in next)
+                        {
+                            bool cancel = st == OrderStatus.Cancelled;
+                            using (Html.BeginForm("UpdateStatus", "Order", new { id = Model.OrderId }, FormMethod.Post, new { data_confirm = cancel ? "Hủy đơn " + code + "? Số lượng sản phẩm sẽ được trả lại kho." : "Chuyển đơn " + code + " sang \"" + st + "\"?" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="status" value="@st" />
+                                <button type="submit" class="btn btn-sm @(cancel ? "btn-outline-danger" : "btn-primary")">@(cancel ? "Hủy đơn" : "Chuyển sang " + st.ToLower())</button>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card admin-card mt-4">
+            <div class="card-header"><span>Thông tin giao hàng</span></div>
+            <div class="card-body">
+                <dl class="detail-list detail-list-sm">
+                    <div><dt>Tài khoản</dt><dd>@Model.Account.Username</dd></div>
+                    <div><dt>Ngày đặt</dt><dd>@DisplayHelper.FormatDateTime(Model.OrderDate)</dd></div>
+                    <div><dt>Người nhận</dt><dd>@Model.ReceiverName</dd></div>
+                    <div><dt>Điện thoại</dt><dd>@Model.Phone</dd></div>
+                    <div><dt>Địa chỉ</dt><dd>@Model.Address</dd></div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Note))
+                    {
+                        <div><dt>Ghi chú</dt><dd>@Model.Note</dd></div>
+                    }
+                    <div><dt>Thanh toán</dt><dd>@Model.PaymentMethod</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

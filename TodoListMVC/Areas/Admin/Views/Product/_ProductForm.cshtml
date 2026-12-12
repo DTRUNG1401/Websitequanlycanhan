@@ -1,0 +1,64 @@
+﻿@model TodoListMVC.Models.ViewModels.ProductFormViewModel
+@Html.AntiForgeryToken()
+@Html.HiddenFor(m => m.ProductId)
+@Html.ValidationSummary(true, "")
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card admin-card">
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.ProductName, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                    @Html.TextBoxFor(m => m.ProductName, new { @class = "form-control", maxlength = "200", autofocus = "autofocus" })
+                    @Html.ValidationMessageFor(m => m.ProductName)
+                </div>
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.ProductTypeId, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                    @Html.DropDownListFor(m => m.ProductTypeId, (SelectList)ViewBag.Types, "Chọn loại sản phẩm", new { @class = "form-select" })
+                    @Html.ValidationMessageFor(m => m.ProductTypeId)
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        @Html.LabelFor(m => m.Price, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                        @Html.TextBoxFor(m => m.Price, "{0:0}", new { @class = "form-control", type = "number", min = "0", max = "100000000", step = "1000" })
+                        @Html.ValidationMessageFor(m => m.Price)
+                    </div>
+                    <div class="col-sm-6">
+                        @Html.LabelFor(m => m.Stock, new { @class = "form-label" })<span class="required-mark" aria-hidden="true">*</span>
+                        @Html.TextBoxFor(m => m.Stock, new { @class = "form-control", type = "number", min = "0", max = "100000", step = "1" })
+                        @Html.ValidationMessageFor(m => m.Stock)
+                    </div>
+                </div>
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Description, new { @class = "form-label" }) <span class="text-muted fw-normal small">(không bắt buộc)</span>
+                    @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 5, maxlength = "4000" })
+                    @Html.ValidationMessageFor(m => m.Description)
+                </div>
+                <div class="form-check">
+                    @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                    @Html.LabelFor(m => m.IsActive, new { @class = "form-check-label" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card admin-card">
+            <div class="card-body p-4">
+                <h2 class="form-section-title">Ảnh sản phẩm</h2>
+                <img src="@Url.Content(DisplayHelper.ProductImage(Model.ImageFile))" alt="Ảnh hiện tại" width="400" height="300" class="product-preview mb-3" />
+                @Html.HiddenFor(m => m.ImageFile)
+                <label class="form-label" for="ImageUpload">@(string.IsNullOrEmpty(Model.ImageFile) ? "Chọn ảnh" : "Đổi ảnh khác")</label>
+                <input type="file" id="ImageUpload" name="ImageUpload" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                @Html.ValidationMessageFor(m => m.ImageUpload)
+                <div class="form-text">Ảnh .jpg, .png, .gif hoặc .webp, tối đa 2 MB. Nên dùng ảnh ngang tỉ lệ 4:3.</div>
+                @if (!string.IsNullOrEmpty(Model.ImageFile))
+                {
+                    <div class="form-check mt-3">
+                        @Html.CheckBoxFor(m => m.RemoveImage, new { @class = "form-check-input" })
+                        @Html.LabelFor(m => m.RemoveImage, new { @class = "form-check-label" })
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

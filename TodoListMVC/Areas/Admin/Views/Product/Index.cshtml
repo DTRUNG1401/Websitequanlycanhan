@@ -1,0 +1,143 @@
+﻿@model TodoListMVC.Models.ViewModels.AdminProductListViewModel
+@{
+    ViewBag.Title = "Sản phẩm";
+    string currentUrl = Request.RawUrl;
+    Func<string, string> filterUrl = f => Url.Action("Index", new { keyword = Model.Keyword, type = Model.TypeId, filter = f });
+}
+
+<div class="toolbar">
+    <h2>Sản phẩm trong cửa hàng</h2>
+    <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">Thêm sản phẩm</a>
+</div>
+
+<nav aria-label="Lọc sản phẩm">
+    <ul class="status-tabs">
+        <li><a href="@filterUrl(null)" class="@(Model.Filter == null ? "active" : "")" aria-current="@(Model.Filter == null ? "page" : null)">Tất cả <span class="count">@Model.TotalCount</span></a></li>
+        <li><a href="@filterUrl("dang-ban")" class="@(Model.Filter == "dang-ban" ? "active" : "")" aria-current="@(Model.Filter == "dang-ban" ? "page" : null)">Đang bán <span class="count">@Model.OnSaleCount</span></a></li>
+        <li><a href="@filterUrl("het-hang")" class="@(Model.Filter == "het-hang" ? "active" : "")" aria-current="@(Model.Filter == "het-hang" ? "page" : null)">Hết hàng <span class="count">@Model.OutOfStockCount</span></a></li>
+        <li><a href="@filterUrl("ngung-ban")" class="@(Model.Filter == "ngung-ban" ? "active" : "")" aria-current="@(Model.Filter == "ngung-ban" ? "page" : null)">Ngừng bán <span class="count">@Model.HiddenCount</span></a></li>
+    </ul>
+</nav>
+
+<div class="card admin-card">
+    <div class="card-header">
+        <span>Danh sách sản phẩm <span class="header-note">(@Model.Products.TotalItemCount)</span></span>
+    </div>
+
+    <form action="@Url.Action("Index")" method="get" class="admin-filter" role="search">
+        @if (Model.Filter != null)
+        {
+            <input type="hidden" name="filter" value="@Model.Filter" />
+        }
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="keyword" class="form-label">Tìm sản phẩm</label>
+                <input type="search" id="keyword" name="keyword" value="@Model.Keyword" class="form-control form-control-sm" placeholder="Tên hoặc mô tả" maxlength="100" />
+            </div>
+            <div class="col-md-4">
+                <label for="type" class="form-label">Loại</label>
+                <select id="type" name="type" class="form-select form-select-sm" data-auto-submit>
+                    <option value="">Tất cả loại</option>
+                    @foreach (var t in Model.Types)
+                    {
+                        <option value="@t.ProductTypeId" selected="@(Model.TypeId == t.ProductTypeId)">@t.TypeName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+                @if (Model.Keyword != null || Model.TypeId != null)
+                {
+                    <a href="@Url.Action("Index", new { filter = Model.Filter })" class="btn btn-outline-secondary btn-sm">Xóa lọc</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-admin">
+            <thead>
+                <tr>
+                    <th scope="col">Sản phẩm</th>
+                    <th scope="col" class="num">Giá bán</th>
+                    <th scope="col" class="num">Tồn kho</th>
+                    <th scope="col" class="num">Đã bán</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="actions">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Products.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không có sản phẩm nào phù hợp.</td></tr>
+                }
+                @foreach (var p in Model.Products)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@Url.Content(DisplayHelper.ProductImage(p.ImageFile))" alt="" width="56" height="42" class="product-thumb-sm" />
+                                <div>
+                                    <div class="cell-title">@p.ProductName</div>
+                                    <div class="cell-sub">@p.TypeName</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="num text-nowrap">@DisplayHelper.FormatMoney(p.Price)</td>
+                        <td class="num @(p.Stock == 0 ? "text-danger fw-semibold" : "")">@p.Stock</td>
+                        <td class="num">@p.Sold</td>
+                        <td class="text-nowrap">
+                            @if (!p.IsActive)
+                            {
+                                <span class="status status-cancelled">Ngừng bán</span>
+                            }
+                            else if (p.Stock == 0)
+                            {
+                                <span class="status status-locked">Hết hàng</span>
+                            }
+                            else
+                            {
+                                <span class="status status-active">Đang bán</span>
+                            }
+                        </td>
+                        <td class="actions">
+                            <a href="@Url.Action("Edit", new { id = p.ProductId })" class="btn btn-outline-secondary btn-sm">Sửa</a>
+                            <div class="dropdown d-inline-block">
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Khác</button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        @using (Html.BeginForm("ToggleActive", "Product", new { id = p.ProductId }, FormMethod.Post))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                            <button type="submit" class="dropdown-item">@(p.IsActive ? "Ngừng bán" : "Mở bán lại")</button>
+                                        }
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        @using (Html.BeginForm("Delete", "Product", new { id = p.ProductId }, FormMethod.Post, new { data_confirm = "Xóa sản phẩm \"" + p.ProductName + "\"? Sản phẩm đã có trong đơn hàng sẽ chỉ chuyển sang ngừng bán." }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                            <button type="submit" class="dropdown-item text-danger">Xóa sản phẩm</button>
+                                        }
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Products.PageCount > 1)
+    {
+        <div class="card-footer pb-3">
+            @Html.Partial("_Pager", new PagerModel(Model.Products.PageNumber, Model.Products.PageCount,
+                pg => Url.Action("Index", new { keyword = Model.Keyword, type = Model.TypeId, filter = Model.Filter, page = pg })))
+        </div>
+    }
+    <div class="card-footer small text-muted">
+        Sản phẩm ngừng bán không hiện trong cửa hàng. Sản phẩm đã có trong đơn hàng không xóa được, chỉ chuyển sang ngừng bán để giữ lịch sử đơn.
+    </div>
+</div>

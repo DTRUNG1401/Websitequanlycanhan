@@ -50,7 +50,14 @@ namespace TodoListMVC.Areas.Admin.Controllers
                 DoneTodos = db.TodoItems.Count(t => t.Status == TodoStatus.Done),
                 OverdueTodos = db.TodoItems.Count(t => t.Status != TodoStatus.Done && t.DueDate < now),
                 NewestAccounts = db.Accounts.OrderByDescending(a => a.CreatedDate).ThenByDescending(a => a.AccountId).Take(5).ToList(),
-                Activity = activity
+                Activity = activity,
+                PendingOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Pending),
+                ShippingOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Shipping),
+                DeliveredOrders = db.ShopOrders.Count(o => o.Status == OrderStatus.Delivered),
+                Revenue = db.ShopOrders.Where(o => o.Status == OrderStatus.Delivered).Sum(o => (decimal?)o.TotalAmount) ?? 0,
+                ActiveProducts = db.Products.Count(p => p.IsActive),
+                OutOfStockProducts = db.Products.Count(p => p.IsActive && p.Stock == 0),
+                NewestOrders = db.ShopOrders.Include(o => o.Account).OrderByDescending(o => o.OrderDate).ThenByDescending(o => o.OrderId).Take(5).ToList()
             };
             return View(model);
         }
