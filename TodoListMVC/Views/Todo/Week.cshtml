@@ -1,0 +1,100 @@
+﻿@model TodoListMVC.Models.ViewModels.WeekViewModel
+@{
+    ViewBag.Title = "Lịch tuần";
+    ViewBag.ActiveNav = "calendar";
+}
+
+<div class="app-head">
+    <div>
+        <h1>Lịch công việc</h1>
+        @if (Model.Locked)
+        {
+            <p class="app-head-sub">Xem công việc của cả tuần, mỗi ngày một cột</p>
+        }
+        else
+        {
+            <p class="app-head-sub">@Model.Total công việc có hạn trong tuần, @Model.Done việc đã xong</p>
+        }
+    </div>
+    <div class="cal-nav">
+        <div class="cal-mode" role="group" aria-label="Kiểu xem lịch">
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Calendar")">Tháng</a>
+            <a class="btn btn-primary btn-sm" href="@Url.Action("Week")" aria-current="page">Tuần</a>
+        </div>
+        @if (!Model.Locked)
+        {
+            <div class="cal-step">
+                <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Week", new { date = Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd") })" aria-label="Tuần trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                <h2>@Model.Title</h2>
+                <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Week", new { date = Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd") })" aria-label="Tuần sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            </div>
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Week")">Tuần này</a>
+        }
+    </div>
+</div>
+
+@if (Model.Locked)
+{
+    <section class="box pro-lock">
+        <div class="box-body">
+            <span class="pro-badge">PRO</span>
+            <h2>Lịch theo tuần là tính năng của gói Pro</h2>
+            <p>Mỗi ngày trong tuần là một cột, công việc xếp theo giờ hạn. Nhìn một lần là biết tuần này ngày nào bận, ngày nào rảnh để sắp xếp.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Url.Action("Index", "Service")" class="btn btn-accent">Nâng cấp Pro</a>
+                <a href="@Url.Action("Calendar")" class="btn btn-outline-secondary">Xem lịch tháng</a>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <!-- Máy tính, máy tính bảng: 7 cột -->
+    <div class="week-grid" aria-label="Lịch tuần @Model.Title">
+        @foreach (var day in Model.Days)
+        {
+            string dateValue = day.Date.ToString("yyyy-MM-dd");
+            <section class="week-col @(day.IsToday ? "is-today" : "")" aria-label="@DisplayHelper.DayName(day.Date) @DisplayHelper.FormatDate(day.Date)">
+                <div class="week-head">
+                    <span>@DisplayHelper.DayName(day.Date)</span>
+                    <span class="week-date">@day.Date.ToString("dd/MM")</span>
+                </div>
+                <ul class="week-list">
+                    @foreach (var t in day.Todos)
+                    {
+                        <li class="week-item @(t.IsDone ? "is-done" : "") @(t.IsOverdue ? "is-late" : "")">
+                            <a href="@Url.Action("Details", new { id = t.TodoId })" style="--cat-color: @t.Category.Color" title="@t.Title">
+                                <span class="week-time">@(DisplayHelper.IsAllDay(t.DueDate.Value) ? "Cả ngày" : t.DueDate.Value.ToString("HH:mm"))@(string.IsNullOrEmpty(t.RepeatType) ? "" : " · lặp lại")</span>
+                                @t.Title
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <a class="week-add" href="@Url.Action("Create", new { date = dateValue })"><i class="bi bi-plus" aria-hidden="true"></i> Thêm việc</a>
+            </section>
+        }
+    </div>
+
+    <!-- Điện thoại: danh sách theo ngày -->
+    <ul class="agenda" aria-label="Công việc trong tuần @Model.Title">
+        @foreach (var day in Model.Days)
+        {
+            <li class="agenda-day">
+                <p class="agenda-date @(day.IsToday ? "is-today" : "")">@(day.IsToday ? "Hôm nay, " : "")@DisplayHelper.DayName(day.Date) @DisplayHelper.FormatDate(day.Date)</p>
+                @if (day.Todos.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Không có việc. <a href="@Url.Action("Create", new { date = day.Date.ToString("yyyy-MM-dd") })">Thêm việc</a></p>
+                }
+                else
+                {
+                    <ul class="todo-list">
+                        @foreach (var t in day.Todos)
+                        {
+                            @Html.Partial("_TodoRow", t)
+                        }
+                    </ul>
+                }
+            </li>
+        }
+    </ul>
+}

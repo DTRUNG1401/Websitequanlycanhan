@@ -240,6 +240,29 @@ namespace TodoListMVC.Models.ViewModels
         }
     }
 
+    // Lịch theo tuần (gói Pro)
+    public class WeekViewModel
+    {
+        public DateTime WeekStart { get; set; }
+        public List<CalendarDay> Days { get; set; }
+        public bool Locked { get; set; }
+        public int Total { get; set; }
+        public int Done { get; set; }
+
+        public DateTime WeekEnd
+        {
+            get { return WeekStart.AddDays(6); }
+        }
+
+        public string Title
+        {
+            get
+            {
+                return WeekStart.ToString("dd/MM") + " – " + WeekEnd.ToString("dd/MM/yyyy");
+            }
+        }
+    }
+
     public class CalendarDay
     {
         public DateTime Date { get; set; }

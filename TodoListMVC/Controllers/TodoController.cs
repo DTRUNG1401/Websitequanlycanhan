@@ -385,6 +385,43 @@ namespace TodoListMVC.Controllers
             });
         }
 
+        // GET: /Todo/Week?date=2026-12-14 - Lịch theo tuần (gói Pro), tuần bắt đầu từ thứ 2
+        public ActionResult Week(DateTime? date)
+        {
+            DateTime today = DateTime.Today;
+            DateTime day = date.HasValue && date.Value.Year >= 2000 && date.Value.Year <= 2100 ? date.Value.Date : today;
+            DateTime start = day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+            var model = new WeekViewModel { WeekStart = start, Days = new List<CalendarDay>() };
+
+            if (!CurrentIsPro)
+            {
+                model.Locked = true;
+                return View(model);
+            }
+
+            DateTime end = start.AddDays(7);
+            var todos = MyTodos
+                .Include(t => t.Category)
+                .Where(t => t.DueDate >= start && t.DueDate < end)
+                .OrderBy(t => t.DueDate)
+                .ToList();
+
+            for (int i = 0; i < 7; i++)
+            {
+                DateTime d = start.AddDays(i);
+                model.Days.Add(new CalendarDay
+                {
+                    Date = d,
+                    InMonth = true,
+                    IsToday = d == today,
+                    Todos = todos.Where(t => t.DueDate.Value.Date == d).ToList()
+                });
+            }
+            model.Total = todos.Count;
+            model.Done = todos.Count(t => t.IsDone);
+            return View(model);
+        }
+
         public ActionResult Export(int? id, string view, string keyword, string priority, string sort, DateTime? date)
         {
             IQueryable<TodoItem> todos = MyTodos.Include(t => t.Category).Include(t => t.SubTasks);

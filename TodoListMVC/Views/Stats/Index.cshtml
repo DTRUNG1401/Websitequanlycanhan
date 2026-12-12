@@ -1,0 +1,176 @@
+﻿@model TodoListMVC.Models.ViewModels.StatsViewModel
+@{
+    ViewBag.Title = "Thống kê";
+    ViewBag.ActiveNav = "stats";
+    var vi = new System.Globalization.CultureInfo("vi-VN");
+}
+
+<div class="app-head">
+    <div>
+        <h1>Thống kê năng suất</h1>
+        <p class="app-head-sub">Tính trên các công việc trong danh sách của bạn</p>
+    </div>
+</div>
+
+@if (Model.Locked)
+{
+    <section class="box pro-lock">
+        <div class="box-body">
+            <span class="pro-badge">PRO</span>
+            <h2>Thống kê năng suất là tính năng của gói Pro</h2>
+            <p>Xem mỗi tuần bạn làm xong bao nhiêu việc, tỉ lệ xong đúng hạn, danh sách nào còn nhiều việc và các việc chưa xong theo mức ưu tiên.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Url.Action("Index", "Service")" class="btn btn-accent">Nâng cấp Pro</a>
+                <a href="@Url.Action("Index", "Dashboard")" class="btn btn-outline-secondary">Về trang tổng quan</a>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    int max = Math.Max(1, Model.MaxWeek);
+    double avgPercent = Model.AveragePerWeek * 100.0 / max;
+    int maxOpen = Math.Max(1, Model.OpenByPriority.Max(p => p.Value));
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="stat-box">
+                <div class="stat-label">Xong tuần này</div>
+                <div class="stat-value">@Model.DoneThisWeek</div>
+                <div class="stat-note">
+                    @if (Model.WeekChange == 0)
+                    {
+                        @:bằng tuần trước
+                    }
+                    else
+                    {
+                        @((Model.WeekChange > 0 ? "+" : "−") + Math.Abs(Model.WeekChange) + " so với tuần trước")
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-box">
+                <div class="stat-label">Xong đúng hạn (30 ngày)</div>
+                @if (Model.DoneWithDue30 == 0)
+                {
+                    <div class="stat-value">–</div>
+                    <div class="stat-note">chưa có việc có hạn nào xong</div>
+                }
+                else
+                {
+                    <div class="stat-value">@Model.OnTimePercent%</div>
+                    <div class="stat-note">@Model.OnTime30 / @Model.DoneWithDue30 việc có hạn</div>
+                }
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-box">
+                <div class="stat-label">Trung bình mỗi tuần</div>
+                <div class="stat-value">@Model.AveragePerWeek.ToString("0.#", vi)</div>
+                <div class="stat-note">việc xong, tính 8 tuần gần nhất</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a class="stat-box" href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Overdue })">
+                <div class="stat-label">Đang quá hạn</div>
+                <div class="stat-value @(Model.OverdueCount > 0 ? "is-danger" : "")">@Model.OverdueCount</div>
+                <div class="stat-note">@(Model.OverdueCount > 0 ? "xem và xử lý" : "không có việc trễ")</div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="box h-100" aria-labelledby="week-chart-title">
+                <div class="box-head">
+                    <h2 id="week-chart-title"><i class="bi bi-bar-chart" aria-hidden="true"></i> Việc hoàn thành mỗi tuần</h2>
+                    <span class="small text-muted">8 tuần gần nhất</span>
+                </div>
+                <div class="box-body">
+                    <div class="wk-chart">
+                        <div class="wk-plot">
+                            <span class="wk-line wk-line-top"><span>@Model.MaxWeek</span></span>
+                            @if (Model.AveragePerWeek > 0)
+                            {
+                                <span class="wk-line wk-line-avg" style="bottom: @avgPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"><span>TB @Model.AveragePerWeek.ToString("0.#", vi)</span></span>
+                            }
+                            @foreach (var w in Model.Weeks)
+                            {
+                                int h = (int)Math.Round(w.Count * 100.0 / max);
+                                string tip = (w.IsCurrent ? "Tuần này" : "Tuần " + w.Label) + ": " + w.Count + " việc";
+                                <div class="wk-col @(w.IsCurrent ? "is-current" : "")" tabindex="0" role="img" aria-label="@tip" data-tip="@tip">
+                                    @if (w.IsCurrent)
+                                    {
+                                        <span class="wk-value" style="bottom: @h%">@w.Count</span>
+                                    }
+                                    <span class="wk-bar" style="height: @h%"></span>
+                                </div>
+                            }
+                        </div>
+                        <div class="wk-axis" aria-hidden="true">
+                            @foreach (var w in Model.Weeks)
+                            {
+                                <span class="@(w.IsCurrent ? "is-current" : "")">@(w.IsCurrent ? "Tuần này" : w.Label)</span>
+                            }
+                        </div>
+                    </div>
+                    <details class="wk-table">
+                        <summary>Xem dạng bảng</summary>
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th scope="col">Tuần bắt đầu</th><th scope="col" class="text-end">Việc hoàn thành</th></tr></thead>
+                            <tbody>
+                                @foreach (var w in Model.Weeks)
+                                {
+                                    <tr><td>@DisplayHelper.FormatDate(w.Start)@(w.IsCurrent ? " (tuần này)" : "")</td><td class="text-end">@w.Count</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </details>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="box" aria-labelledby="cat-stat-title">
+                <div class="box-head"><h2 id="cat-stat-title"><i class="bi bi-folder2" aria-hidden="true"></i> Theo danh sách</h2></div>
+                <div class="box-body">
+                    @if (Model.Categories.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Chưa có danh sách nào.</p>
+                    }
+                    <ul class="stat-bars">
+                        @foreach (var c in Model.Categories)
+                        {
+                            <li>
+                                <div class="stat-bar-head">
+                                    <a href="@Url.Action("Index", "Todo", new { id = c.CategoryId })"><span class="cat-dot" style="--cat-color: @c.Color" aria-hidden="true"></span>@c.CategoryName</a>
+                                    <span class="stat-bar-val">@(c.Total == 0 ? "chưa có việc" : c.Done + "/" + c.Total + " xong · " + c.Percent + "%")</span>
+                                </div>
+                                <div class="stat-bar-track" role="img" aria-label="@c.CategoryName: xong @c.Percent%"><span style="width: @c.Percent%"></span></div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </section>
+            <section class="box" aria-labelledby="prio-stat-title">
+                <div class="box-head"><h2 id="prio-stat-title"><i class="bi bi-flag" aria-hidden="true"></i> Việc chưa xong theo ưu tiên</h2></div>
+                <div class="box-body">
+                    <ul class="stat-bars">
+                        @foreach (var p in Model.OpenByPriority)
+                        {
+                            int w = (int)Math.Round(p.Value * 100.0 / maxOpen);
+                            <li>
+                                <div class="stat-bar-head">
+                                    <a href="@Url.Action("Index", "Todo", new { id = "", view = TodoViews.Open, priority = p.Key })">Ưu tiên @p.Key.ToLower()</a>
+                                    <span class="stat-bar-val">@p.Value việc</span>
+                                </div>
+                                <div class="stat-bar-track" role="img" aria-label="Ưu tiên @p.Key.ToLower(): @p.Value việc chưa xong"><span style="width: @w%"></span></div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+}

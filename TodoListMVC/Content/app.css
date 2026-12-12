@@ -1416,6 +1416,13 @@ a.stat-box:hover {
     white-space: nowrap;
 }
 
+/* Nút lùi, tiêu đề, nút tới luôn nằm chung một dòng */
+.cal-step {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
 .cal-nav h2 {
     min-width: 9rem;
     margin: 0;
@@ -1518,6 +1525,311 @@ a.cal-date:hover {
     font-weight: 600;
 }
 
+/* Chuyển kiểu xem Tháng / Tuần */
+.cal-mode {
+    display: inline-flex;
+    gap: .25rem;
+    margin-right: .5rem;
+}
+
+.cal-mode .pro-badge {
+    margin-left: .25rem;
+}
+
+/* Lịch tuần (gói Pro): mỗi ngày một cột */
+.week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+.week-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 18rem;
+    border: 1px solid var(--tl-gray-200);
+    border-radius: var(--tl-radius);
+    background: #fff;
+}
+
+.week-head {
+    display: flex;
+    justify-content: space-between;
+    gap: .25rem;
+    padding: .5rem .625rem;
+    border-bottom: 1px solid var(--tl-gray-200);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.week-date {
+    color: var(--tl-gray-600);
+    font-weight: 500;
+}
+
+.week-col.is-today {
+    border-color: var(--tl-navy);
+}
+
+.week-col.is-today .week-head {
+    background: var(--tl-navy);
+    color: #fff;
+}
+
+.week-col.is-today .week-date {
+    color: #fff;
+}
+
+.week-list {
+    flex: 1;
+    margin: 0;
+    padding: .375rem;
+    list-style: none;
+}
+
+.week-item + .week-item {
+    margin-top: .25rem;
+}
+
+.week-item a {
+    display: block;
+    padding: .25rem .375rem;
+    border-left: 3px solid var(--cat-color, var(--tl-navy));
+    border-radius: 3px;
+    background: var(--tl-gray-50);
+    color: var(--tl-ink);
+    font-size: .8125rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.week-item a:hover {
+    background: var(--tl-navy-tint);
+    text-decoration: none;
+}
+
+.week-time {
+    display: block;
+    color: var(--tl-gray-600);
+    font-size: .6875rem;
+    font-weight: 600;
+}
+
+.week-item.is-done a {
+    color: var(--tl-gray-600);
+    text-decoration: line-through;
+}
+
+.week-item.is-late a {
+    color: var(--tl-danger);
+}
+
+.week-add {
+    padding: .375rem .625rem;
+    border-top: 1px dashed var(--tl-gray-200);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+/* ---------- Thống kê năng suất (gói Pro) ---------- */
+.wk-chart {
+    padding: 1.25rem .25rem 0 2rem;
+}
+
+.wk-plot {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2px;
+    height: 15rem;
+    border-bottom: 1px solid var(--tl-gray-300);
+}
+
+.wk-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed var(--tl-gray-200);
+    pointer-events: none;
+}
+
+.wk-line-top {
+    top: 0;
+}
+
+.wk-line-avg {
+    border-top-color: var(--tl-gray-500);
+}
+
+.wk-line > span {
+    position: absolute;
+    right: 100%;
+    top: -.5rem;
+    margin-right: .375rem;
+    color: var(--tl-gray-600);
+    font-size: .6875rem;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.wk-line-avg > span {
+    right: auto;
+    left: 0;
+    top: -1.125rem;
+    margin: 0;
+    padding: 0 .25rem;
+    background: #fff;
+}
+
+/* Cả cột là vùng rê chuột / focus, lớn hơn thanh dữ liệu */
+.wk-col {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+    outline: none;
+}
+
+.wk-bar {
+    display: block;
+    width: min(60%, 2.5rem);
+    border-radius: 4px 4px 0 0;
+    background: var(--tl-navy);
+}
+
+.wk-col:hover .wk-bar,
+.wk-col:focus-visible .wk-bar {
+    background: var(--tl-navy-hover);
+}
+
+.wk-col:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--tl-navy-tint);
+}
+
+.wk-value {
+    position: absolute;
+    margin-bottom: .25rem;
+    color: var(--tl-ink);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.wk-col::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + .25rem);
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    padding: .25rem .5rem;
+    border-radius: var(--tl-radius-sm);
+    background: var(--tl-ink);
+    color: #fff;
+    font-size: .75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.wk-col:hover::after,
+.wk-col:focus-visible::after {
+    opacity: 1;
+}
+
+.wk-axis {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: .375rem;
+    color: var(--tl-gray-600);
+    font-size: .6875rem;
+    text-align: center;
+}
+
+.wk-axis .is-current {
+    color: var(--tl-ink);
+    font-weight: 600;
+}
+
+.wk-table {
+    margin-top: 1rem;
+    font-size: .875rem;
+}
+
+.wk-table summary {
+    color: var(--tl-navy);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wk-table table {
+    margin-top: .5rem;
+}
+
+.stat-bars {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.stat-bars li + li {
+    margin-top: .875rem;
+}
+
+.stat-bar-head {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .375rem;
+    font-size: .875rem;
+}
+
+.stat-bar-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    color: var(--tl-ink);
+    font-weight: 500;
+}
+
+.stat-bar-val {
+    flex-shrink: 0;
+    color: var(--tl-gray-600);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-bar-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--tl-gray-100);
+    overflow: hidden;
+}
+
+.stat-bar-track > span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--tl-navy);
+}
+
+/* Khung giới thiệu tính năng Pro khi tài khoản chưa nâng cấp */
+.pro-lock .box-body {
+    max-width: 40rem;
+    padding: 1.5rem;
+}
+
+.pro-lock h2 {
+    margin: .75rem 0 .5rem;
+    font-size: 1.125rem;
+}
+
+.pro-lock p {
+    color: var(--tl-gray-700);
+}
+
 /* Điện thoại: lịch dạng danh sách theo ngày */
 .agenda {
     margin: 0;
@@ -1540,7 +1852,8 @@ a.cal-date:hover {
 }
 
 @media (max-width: 767.98px) {
-    .cal-grid {
+    .cal-grid,
+    .week-grid {
         display: none;
     }
 }
