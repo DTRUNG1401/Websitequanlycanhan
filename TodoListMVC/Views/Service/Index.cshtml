@@ -5,9 +5,14 @@
     string[][] rows =
     {
         new[] { "Số danh sách công việc", "Tối đa " + ProBenefits.FreeCategoryLimit, "Không giới hạn" },
+        new[] { "Việc con trong mỗi công việc", "Tối đa " + ProBenefits.FreeSubTaskLimit, "Không giới hạn" },
+        new[] { "Việc lặp lại hằng ngày, tuần, tháng", "Không", "Có" },
+        new[] { "Lịch theo tuần", "Không", "Có" },
+        new[] { "Thống kê năng suất", "Không", "Có" },
+        new[] { "Chia sẻ danh sách với người khác", "Không", "Tối đa " + ShareHelper.MaxMembers + " người mỗi danh sách" },
         new[] { "Yêu cầu hỗ trợ", "Trả lời theo thứ tự", "Được trả lời trước" },
         new[] { "Nhãn PRO cạnh tên", "Không", "Có" },
-        new[] { "Công việc, việc con, lịch, xuất Excel", "Có", "Có" }
+        new[] { "Công việc, lịch tháng, xuất Excel", "Có", "Có" }
     };
 }
 
@@ -114,7 +119,13 @@ else
                     <dt>Gói Pro bắt đầu tính từ khi nào?</dt>
                     <dd>Từ lúc quản trị viên xác nhận đã nhận tiền chuyển khoản. Nếu bạn đang dùng Pro, gói mới được nối tiếp sau ngày hết hạn hiện tại.</dd>
                     <dt>Hết hạn thì dữ liệu có mất không?</dt>
-                    <dd>Không. Danh sách và công việc vẫn giữ nguyên, tài khoản chỉ quay về mức miễn phí: không tạo thêm danh sách khi đã có từ @ProBenefits.FreeCategoryLimit danh sách trở lên.</dd>
+                    <dd>
+                        Không. Danh sách, công việc và việc con vẫn giữ nguyên, tài khoản chỉ quay về mức miễn phí: không tạo thêm danh sách khi đã có từ @ProBenefits.FreeCategoryLimit danh sách,
+                        không thêm việc con khi công việc đã có @ProBenefits.FreeSubTaskLimit việc con, việc lặp lại không tự tạo lần kế tiếp.
+                        Người bạn chia sẻ tạm thời không mở được danh sách, gia hạn là dùng lại được ngay.
+                    </dd>
+                    <dt>Người được chia sẻ có cần mua Pro không?</dt>
+                    <dd>Không. Chỉ chủ danh sách cần Pro. Người được mời dùng tài khoản miễn phí vẫn xem, thêm và đánh dấu xong công việc trong danh sách đó.</dd>
                     <dt>Đăng ký nhầm gói thì sao?</dt>
                     <dd>Khi chưa được xác nhận, bạn có thể tự hủy ở trang <a href="@Url.Action("My")">Gói của tôi</a>. Cần giúp thêm, hãy <a href="@Url.Action("Create", "Support")">gửi yêu cầu hỗ trợ</a>.</dd>
                 </dl>

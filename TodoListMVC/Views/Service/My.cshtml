@@ -35,10 +35,12 @@
                 }
                 else
                 {
-                    <p class="plan-now-sub">Nâng cấp để tạo không giới hạn danh sách và dùng thêm các tính năng Pro.</p>
+                    <p class="plan-now-sub">Nâng cấp để có việc lặp lại, lịch tuần, thống kê, chia sẻ danh sách và không giới hạn danh sách.</p>
                 }
                 <dl class="detail-list detail-list-sm mb-0">
                     <div><dt>Danh sách</dt><dd>@Model.CategoryCount @(Model.IsPro ? "(không giới hạn)" : "/ " + ProBenefits.FreeCategoryLimit)</dd></div>
+                    <div><dt>Việc con</dt><dd>@(Model.IsPro ? "Không giới hạn" : "Tối đa " + ProBenefits.FreeSubTaskLimit + " mỗi công việc")</dd></div>
+                    <div><dt>Tính năng thêm</dt><dd>@(Model.IsPro ? "Việc lặp lại, lịch tuần, thống kê, chia sẻ danh sách" : "Chưa mở")</dd></div>
                     <div><dt>Hỗ trợ</dt><dd>@(Model.IsPro ? "Được trả lời trước" : "Trả lời theo thứ tự")</dd></div>
                 </dl>
             </div>
@@ -78,7 +80,11 @@
                 <div class="box-head"><h2 id="why-title"><i class="bi bi-gem" aria-hidden="true"></i> Quyền lợi khi nâng cấp Pro</h2></div>
                 <div class="box-body">
                     <ul class="benefit-list">
-                        <li><i class="bi bi-check2" aria-hidden="true"></i> Tạo không giới hạn danh sách công việc</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Tạo không giới hạn danh sách và việc con</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Việc lặp lại hằng ngày, hằng tuần, hằng tháng</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Lịch theo tuần, mỗi ngày một cột</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Thống kê năng suất 8 tuần gần nhất</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Chia sẻ danh sách cho tối đa @ShareHelper.MaxMembers người dùng chung</li>
                         <li><i class="bi bi-check2" aria-hidden="true"></i> Yêu cầu hỗ trợ được trả lời trước</li>
                         <li><i class="bi bi-check2" aria-hidden="true"></i> Nhãn PRO cạnh tên của bạn</li>
                     </ul>
